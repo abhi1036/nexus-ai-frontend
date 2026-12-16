@@ -10,7 +10,6 @@ import {
   FileText,
   Globe2,
   KeyRound,
-  LogIn,
   Mail,
   Menu,
   MessageSquare,
