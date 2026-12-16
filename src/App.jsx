@@ -87,12 +87,7 @@ function App() {
       <div className="ambient-backdrop" aria-hidden="true">
         <span className="ambient-glow ambient-glow-primary" />
         <span className="ambient-glow ambient-glow-secondary" />
-        <span className="ambient-particle particle-a" />
-        <span className="ambient-particle particle-b" />
-        <span className="ambient-particle particle-c" />
-        <span className="ambient-particle particle-d" />
-        <span className="ambient-particle particle-e" />
-        <span className="ambient-particle particle-f" />
+        <span className="ambient-glow ambient-glow-tertiary" />
       </div>
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}>
         <div className="brand-row">
