@@ -917,3 +917,158 @@ h1 span {
     animation: none;
   }
 }
+
+
+/* Persistent chat history and live response states. */
+.history-item-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  margin: 2px 0;
+  border-radius: 8px;
+  transition: background .18s ease;
+}
+.history-item-row:hover {
+  background: rgba(142, 99, 190, .10);
+}
+.history-item-row .history-item {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.history-item-row .history-item:hover,
+.history-item-row .history-active {
+  background: transparent;
+}
+.history-delete-button {
+  width: 26px;
+  height: 28px;
+  flex: 0 0 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #71677f;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .18s ease, background .18s ease, color .18s ease;
+}
+.history-item-row:hover .history-delete-button,
+.history-delete-button:focus-visible {
+  opacity: 1;
+}
+.history-delete-button:hover:not(:disabled) {
+  background: rgba(170, 83, 111, .16);
+  color: #e5a6b4;
+}
+.history-delete-button:disabled,
+.history-item:disabled {
+  cursor: wait;
+  opacity: .55;
+}
+
+.conversation-view {
+  width: min(760px, 100%);
+  min-width: 0;
+  padding: 28px 10px 38px;
+}
+.conversation-date {
+  max-width: min(620px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.message-row {
+  align-items: flex-start;
+}
+.message-row.assistant {
+  justify-content: flex-start;
+}
+.message-row.assistant .message-bubble {
+  border: 1px solid rgba(184, 153, 218, .13);
+  border-bottom-left-radius: 4px;
+  background: linear-gradient(145deg, rgba(35, 28, 45, .82), rgba(19, 16, 25, .86));
+  color: #e8e0ef;
+  box-shadow: inset 0 1px rgba(255,255,255,.035), 0 8px 28px rgba(0,0,0,.10);
+}
+.message-bubble {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.message-row.message-error .message-bubble {
+  border-color: rgba(221, 127, 143, .28);
+  color: #edb6bf;
+  background: rgba(100, 42, 57, .22);
+}
+.message-stream-cursor {
+  display: inline-block;
+  width: 6px;
+  height: 13px;
+  margin-left: 4px;
+  vertical-align: -2px;
+  border-radius: 2px;
+  background: #c49ae9;
+  box-shadow: 0 0 9px rgba(196, 154, 233, .55);
+  animation: nexus-stream-caret 1s steps(2, start) infinite;
+}
+@keyframes nexus-stream-caret {
+  to { visibility: hidden; }
+}
+.message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(190, 163, 232, .10);
+  color: #8c8099;
+  font: 9px 'DM Mono', monospace;
+}
+.message-meta span + span::before {
+  content: "·";
+  margin-right: 8px;
+  color: #62576f;
+}
+.chat-inline-error {
+  max-width: 78%;
+  margin: 18px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(221, 127, 143, .2);
+  border-radius: 9px;
+  background: rgba(139, 55, 71, .12);
+  color: #e9aab5;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.composer-busy {
+  border-color: rgba(194, 158, 232, .42);
+}
+.composer-busy textarea {
+  opacity: .72;
+}
+.send-loading-icon {
+  animation: nexus-send-pulse 1s ease-in-out infinite;
+}
+@keyframes nexus-send-pulse {
+  0%, 100% { opacity: .55; transform: scale(.92); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.empty-search {
+  line-height: 1.6;
+}
+@media (hover: none) {
+  .history-delete-button {
+    opacity: .75;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .history-delete-button,
+  .message-stream-cursor,
+  .send-loading-icon {
+    animation: none;
+    transition: none;
+  }
+}
