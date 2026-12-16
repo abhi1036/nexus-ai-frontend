@@ -883,3 +883,37 @@ h1 span {
     transition: none;
   }
 }
+
+
+/* Email verification link progress indicator. */
+.auth-verification-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin: 8px 0 4px;
+}
+.auth-verification-loader span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c49ae9;
+  box-shadow: 0 0 12px rgba(196, 154, 233, .55);
+  animation: auth-verification-pulse 1s ease-in-out infinite;
+}
+.auth-verification-loader span:nth-child(2) {
+  animation-delay: .15s;
+}
+.auth-verification-loader span:nth-child(3) {
+  animation-delay: .3s;
+}
+@keyframes auth-verification-pulse {
+  0%, 80%, 100% { opacity: .35; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-verification-loader span {
+    animation: none;
+  }
+}
