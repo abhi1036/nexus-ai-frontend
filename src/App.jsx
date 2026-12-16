@@ -84,6 +84,7 @@ function App() {
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState([]);
   const [sessions, setSessions] = useState([]);
+  const [sessionsLoading, setSessionsLoading] = useState(false);
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [activeChat, setActiveChat] = useState("new");
   const [sessionActionId, setSessionActionId] = useState(null);
@@ -247,6 +248,7 @@ function App() {
 
     let isMounted = true;
     const timer = window.setTimeout(() => {
+      setSessionsLoading(true);
       fetchSessions(search.trim() ? { search: search.trim() } : {})
         .then((data) => {
           if (isMounted) setSessions(Array.isArray(data) ? data : []);
@@ -255,6 +257,9 @@ function App() {
           if (isMounted) {
             setChatError("Could not load your conversations. Please refresh the page.");
           }
+        })
+        .finally(() => {
+          if (isMounted) setSessionsLoading(false);
         });
     }, search.trim() ? 250 : 0);
 
@@ -377,7 +382,7 @@ function App() {
       return detail.map((item) => item.msg).filter(Boolean).join(" ");
     }
     if (typeof detail === "string") return detail;
-    return error?.response?.data?.message || fallback;
+    return error?.response?.data?.message || error?.message || fallback;
   }
 
   async function handleAuthSubmit(event) {
@@ -463,6 +468,7 @@ function App() {
       clearAccessToken();
       setCurrentUser(null);
       setSessions([]);
+      setSessionsLoading(false);
       setMessages([]);
       setActiveSessionId(null);
       setActiveChat("new");
