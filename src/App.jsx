@@ -9,6 +9,9 @@ import {
   Cpu,
   FileText,
   Globe2,
+  KeyRound,
+  LogIn,
+  Mail,
   Menu,
   MessageSquare,
   MoreHorizontal,
@@ -20,7 +23,17 @@ import {
   SquarePen,
   Zap,
 } from "lucide-react";
-import { checkApiHealth, fetchModels } from "./api/client.js";
+import {
+  checkApiHealth,
+  clearAccessToken,
+  fetchModels,
+  getCurrentUser,
+  hasAccessToken,
+  login as loginUser,
+  logout as logoutUser,
+  register as registerUser,
+  resendVerification,
+} from "./api/client.js";
 import "./App.css";
 
 const autoModel = {
@@ -58,6 +71,34 @@ function App() {
   const [availableModels, setAvailableModels] = useState([]);
   const [modelsLoading, setModelsLoading] = useState(true);
   const [modelsError, setModelsError] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState("login");
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [authNotice, setAuthNotice] = useState("");
+  const [resendBusy, setResendBusy] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    if (!hasAccessToken()) return undefined;
+
+    let isMounted = true;
+
+    getCurrentUser()
+      .then((user) => {
+        if (isMounted) setCurrentUser(user);
+      })
+      .catch(() => {
+        clearAccessToken();
+        if (isMounted) setCurrentUser(null);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -161,6 +202,90 @@ function App() {
     setModelOpen(false);
   }
 
+  function openAuth(mode = "login") {
+    setAuthMode(currentUser ? "account" : mode);
+    setAuthError("");
+    setAuthNotice("");
+    setAuthOpen(true);
+  }
+
+  function getAuthError(error, fallback) {
+    const detail = error?.response?.data?.detail;
+    if (Array.isArray(detail)) {
+      return detail.map((item) => item.msg).filter(Boolean).join(" ");
+    }
+    if (typeof detail === "string") return detail;
+    return error?.response?.data?.message || fallback;
+  }
+
+  async function handleAuthSubmit(event) {
+    event.preventDefault();
+    setAuthBusy(true);
+    setAuthError("");
+    setAuthNotice("");
+
+    try {
+      if (authMode === "register") {
+        const result = await registerUser(authEmail.trim(), authPassword);
+        setAuthPassword("");
+        setAuthMode("verify");
+        setAuthNotice(
+          result?.message ||
+            `A verification email has been requested for ${authEmail.trim()}.`,
+        );
+        return;
+      }
+
+      await loginUser(authEmail.trim(), authPassword);
+      const user = await getCurrentUser();
+      setCurrentUser(user);
+      setAuthPassword("");
+      setAuthOpen(false);
+      setAuthMode("login");
+    } catch (error) {
+      setAuthError(
+        getAuthError(
+          error,
+          authMode === "register"
+            ? "Registration could not be completed. Please try again."
+            : "Sign in failed. Check your credentials and email verification.",
+        ),
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleResendVerification() {
+    setResendBusy(true);
+    setAuthError("");
+    setAuthNotice("");
+
+    try {
+      const result = await resendVerification(authEmail.trim());
+      setAuthNotice(result?.message || "A new verification email has been requested.");
+    } catch (error) {
+      setAuthError(getAuthError(error, "Could not resend the verification email."));
+    } finally {
+      setResendBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    setAuthBusy(true);
+    try {
+      await logoutUser();
+    } catch {
+      // The local access token is cleared by the API client even when logout fails.
+    } finally {
+      clearAccessToken();
+      setCurrentUser(null);
+      setAuthBusy(false);
+      setAuthOpen(false);
+      setAuthMode("login");
+    }
+  }
+
   function sendMessage(event) {
     event.preventDefault();
     const value = prompt.trim();
@@ -256,9 +381,12 @@ function App() {
                       : "Checking the local API..."}
                 </div>
               </div>
-              <button className="profile-row">
-                <div className="avatar">N</div>
-                <div className="profile-copy"><strong>Your workspace</strong><span>Personal edition</span></div>
+              <button className="profile-row" onClick={() => openAuth()}>
+                <div className="avatar">{currentUser?.email?.charAt(0)?.toUpperCase() || "N"}</div>
+                <div className="profile-copy">
+                  <strong>{currentUser?.email || "Sign in to Nexus AI"}</strong>
+                  <span>{currentUser ? "Account connected" : "Personal workspace · Preview"}</span>
+                </div>
                 <MoreHorizontal size={17} className="profile-more" />
               </button>
             </div>
@@ -406,6 +534,145 @@ function App() {
           <div className="disclaimer">Nexus AI is in development. Messages are local-only in this preview. <span>·</span> Multiple models, one workspace</div>
         </footer>
       </section>
+      {authOpen && (
+        <div
+          className="auth-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !authBusy) setAuthOpen(false);
+          }}
+        >
+          <section className="auth-panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+            <button
+              type="button"
+              className="auth-close icon-button"
+              onClick={() => setAuthOpen(false)}
+              aria-label="Close account dialog"
+              disabled={authBusy}
+            >
+              ×
+            </button>
+
+            <div className="auth-brand-mark">N</div>
+            {authMode === "account" ? (
+              <>
+                <div className="auth-kicker">NEXUS AI ACCOUNT</div>
+                <h2 id="auth-title">You're signed in.</h2>
+                <p className="auth-description">Your account is connected to this workspace.</p>
+                <div className="auth-account-card">
+                  <div className="auth-account-icon"><Mail size={17} /></div>
+                  <div>
+                    <strong>{currentUser?.email}</strong>
+                    <span>{currentUser?.is_verified ? "Verified account" : "Email verification pending"}</span>
+                  </div>
+                </div>
+                <button type="button" className="auth-submit auth-logout" onClick={handleLogout} disabled={authBusy}>
+                  {authBusy ? "Signing out..." : "Sign out"}
+                </button>
+              </>
+            ) : authMode === "verify" ? (
+              <>
+                <div className="auth-kicker">ONE LAST STEP</div>
+                <h2 id="auth-title">Check your inbox.</h2>
+                <p className="auth-description">
+                  Complete email verification for <strong>{authEmail}</strong> before signing in.
+                </p>
+                {authNotice && <div className="auth-notice">{authNotice}</div>}
+                {authError && <div className="auth-error">{authError}</div>}
+                <button
+                  type="button"
+                  className="auth-submit"
+                  onClick={handleResendVerification}
+                  disabled={resendBusy || !authEmail.trim()}
+                >
+                  {resendBusy ? "Sending..." : "Resend verification email"}
+                </button>
+                <button
+                  type="button"
+                  className="auth-text-button"
+                  onClick={() => { setAuthMode("login"); setAuthError(""); setAuthNotice(""); }}
+                >
+                  Back to sign in
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="auth-kicker">INTELLIGENCE, UNIFIED</div>
+                <h2 id="auth-title">{authMode === "register" ? "Create your account." : "Welcome back."}</h2>
+                <p className="auth-description">
+                  {authMode === "register"
+                    ? "Create your Nexus AI account to access your workspace."
+                    : "Sign in to continue to your Nexus AI workspace."}
+                </p>
+
+                <div className="auth-tabs">
+                  <button
+                    type="button"
+                    className={authMode === "login" ? "auth-tab auth-tab-active" : "auth-tab"}
+                    onClick={() => { setAuthMode("login"); setAuthError(""); setAuthNotice(""); }}
+                  >
+                    Sign in
+                  </button>
+                  <button
+                    type="button"
+                    className={authMode === "register" ? "auth-tab auth-tab-active" : "auth-tab"}
+                    onClick={() => { setAuthMode("register"); setAuthError(""); setAuthNotice(""); }}
+                  >
+                    Create account
+                  </button>
+                </div>
+
+                <form className="auth-form" onSubmit={handleAuthSubmit}>
+                  <label htmlFor="auth-email">Email address</label>
+                  <div className="auth-input-wrap">
+                    <Mail size={16} />
+                    <input
+                      id="auth-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={authEmail}
+                      onChange={(event) => setAuthEmail(event.target.value)}
+                      required
+                    />
+                  </div>
+
+                  <label htmlFor="auth-password">Password</label>
+                  <div className="auth-input-wrap">
+                    <KeyRound size={16} />
+                    <input
+                      id="auth-password"
+                      type="password"
+                      autoComplete={authMode === "register" ? "new-password" : "current-password"}
+                      placeholder={authMode === "register" ? "At least 8 characters" : "Enter your password"}
+                      value={authPassword}
+                      onChange={(event) => setAuthPassword(event.target.value)}
+                      minLength={authMode === "register" ? 8 : 1}
+                      maxLength={128}
+                      required
+                    />
+                  </div>
+
+                  {authNotice && <div className="auth-notice">{authNotice}</div>}
+                  {authError && <div className="auth-error">{authError}</div>}
+
+                  <button type="submit" className="auth-submit" disabled={authBusy}>
+                    {authBusy
+                      ? "Please wait..."
+                      : authMode === "register"
+                        ? "Create account"
+                        : "Sign in"}
+                  </button>
+                </form>
+                <p className="auth-footnote">
+                  {authMode === "register"
+                    ? "A verification email is required before your first sign in."
+                    : "Your session token is stored only for this browser session."}
+                </p>
+              </>
+            )}
+          </section>
+        </div>
+      )}
     </main>
   );
 }
