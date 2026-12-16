@@ -190,7 +190,7 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
   .disclaimer { font-size: 8px; }
 }
 
-/* Ambient background: low-contrast violet light and slow, sparse particles. */
+/* Ambient aurora: slowly moving violet and plum colour fields. */
 .ambient-backdrop {
   position: absolute;
   inset: 0;
@@ -199,77 +199,78 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
   z-index: 0;
   contain: strict;
   background:
-    radial-gradient(ellipse at 52% 46%, rgba(102, 67, 145, 0.075), transparent 58%),
-    linear-gradient(115deg, rgba(12, 10, 17, 0.18), transparent 48%, rgba(21, 13, 31, 0.24));
+    radial-gradient(ellipse at 50% 48%, rgba(91, 59, 126, 0.10), transparent 62%),
+    linear-gradient(115deg, #09080e 0%, #0d0a12 48%, #0a0810 100%);
 }
 
 .ambient-glow {
   position: absolute;
   display: block;
-  border-radius: 50%;
-  filter: blur(58px);
+  border-radius: 46%;
+  mix-blend-mode: screen;
   will-change: transform, opacity;
+  filter: blur(76px);
 }
 
 .ambient-glow-primary {
-  width: min(54vw, 720px);
-  height: min(54vw, 720px);
-  top: -29%;
-  left: 36%;
-  background: radial-gradient(circle, rgba(132, 88, 185, 0.22) 0%, rgba(91, 57, 132, 0.11) 38%, transparent 72%);
-  animation: nexus-glow-drift 27s ease-in-out infinite alternate;
+  width: min(76vw, 1040px);
+  height: min(58vh, 660px);
+  top: -20%;
+  left: 20%;
+  opacity: 0.78;
+  background:
+    radial-gradient(ellipse at 35% 42%, rgba(129, 78, 183, 0.30) 0%, transparent 58%),
+    radial-gradient(ellipse at 68% 54%, rgba(81, 49, 132, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse at 52% 40%, rgba(153, 111, 190, 0.13) 0%, transparent 72%);
+  animation: nexus-aurora-one 30s cubic-bezier(.45, 0, .55, 1) infinite alternate;
 }
 
 .ambient-glow-secondary {
-  width: min(43vw, 580px);
-  height: min(43vw, 580px);
-  right: -17%;
-  bottom: -33%;
-  background: radial-gradient(circle, rgba(91, 61, 134, 0.19) 0%, rgba(64, 43, 91, 0.09) 43%, transparent 73%);
-  filter: blur(72px);
-  animation: nexus-glow-drift-reverse 34s ease-in-out infinite alternate;
+  width: min(64vw, 820px);
+  height: min(66vh, 740px);
+  right: -20%;
+  bottom: -32%;
+  opacity: 0.72;
+  background:
+    radial-gradient(ellipse at 42% 40%, rgba(104, 64, 157, 0.26) 0%, transparent 61%),
+    radial-gradient(ellipse at 64% 56%, rgba(65, 42, 104, 0.23) 0%, transparent 68%),
+    radial-gradient(ellipse at 36% 70%, rgba(141, 91, 169, 0.12) 0%, transparent 70%);
+  animation: nexus-aurora-two 38s cubic-bezier(.45, 0, .55, 1) infinite alternate;
 }
 
-.ambient-particle {
-  position: absolute;
-  display: block;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: rgba(217, 192, 247, 0.8);
-  box-shadow: 0 0 7px 1px rgba(179, 132, 226, 0.34);
-  opacity: 0.34;
-  will-change: transform, opacity;
-  animation: nexus-particle-float 18s ease-in-out infinite;
+.ambient-glow-tertiary {
+  width: min(54vw, 720px);
+  height: min(48vh, 540px);
+  left: -23%;
+  bottom: -24%;
+  opacity: 0.54;
+  background:
+    radial-gradient(ellipse at 55% 42%, rgba(83, 55, 132, 0.28) 0%, transparent 61%),
+    radial-gradient(ellipse at 36% 60%, rgba(125, 77, 157, 0.16) 0%, transparent 69%);
+  animation: nexus-aurora-three 44s cubic-bezier(.45, 0, .55, 1) infinite alternate;
 }
 
-.particle-a { left: 34%; top: 27%; animation-delay: -3s; }
-.particle-b { left: 69%; top: 22%; animation-delay: -11s; transform: scale(.8); }
-.particle-c { left: 82%; top: 58%; animation-delay: -7s; }
-.particle-d { left: 48%; top: 76%; animation-delay: -14s; transform: scale(.7); }
-.particle-e { left: 25%; top: 64%; animation-delay: -9s; transform: scale(.65); }
-.particle-f { left: 91%; top: 35%; animation-delay: -5s; transform: scale(.75); }
-
-@keyframes nexus-glow-drift {
-  from { transform: translate3d(-3%, -2%, 0) scale(.94); opacity: .68; }
-  to { transform: translate3d(4%, 5%, 0) scale(1.08); opacity: 1; }
+@keyframes nexus-aurora-one {
+  0% { transform: translate3d(-5%, -3%, 0) rotate(-8deg) scale(.94); }
+  48% { transform: translate3d(3%, 4%, 0) rotate(3deg) scale(1.06); }
+  100% { transform: translate3d(8%, -1%, 0) rotate(10deg) scale(1.02); }
 }
 
-@keyframes nexus-glow-drift-reverse {
-  from { transform: translate3d(3%, 2%, 0) scale(1.04); opacity: .58; }
-  to { transform: translate3d(-4%, -4%, 0) scale(.94); opacity: .92; }
+@keyframes nexus-aurora-two {
+  0% { transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.02); }
+  55% { transform: translate3d(-5%, -5%, 0) rotate(-3deg) scale(.94); }
+  100% { transform: translate3d(-9%, 2%, 0) rotate(-10deg) scale(1.08); }
 }
 
-@keyframes nexus-particle-float {
-  0%, 100% { translate: 0 0; opacity: .18; }
-  50% { translate: 12px -22px; opacity: .58; }
+@keyframes nexus-aurora-three {
+  0% { transform: translate3d(-2%, 5%, 0) scale(.92); }
+  50% { transform: translate3d(6%, -4%, 0) scale(1.08); }
+  100% { transform: translate3d(2%, -7%, 0) scale(.98); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ambient-glow,
-  .ambient-particle {
+  .ambient-glow {
     animation: none;
     transform: none;
-    translate: none;
   }
 }
