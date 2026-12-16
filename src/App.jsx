@@ -56,6 +56,179 @@ const suggestions = [
   { title: "Work with files", description: "Summarize & analyze content", icon: FileText, prompt: "Help me summarize and analyze a document." },
 ];
 
+function renderInlineMarkdown(text, keyPrefix) {
+  const tokenPattern = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*.+?\*\*|__.+?__|`[^`]+`|\*[^*]+\*|_[^_]+_)/g;
+  const parts = String(text).split(tokenPattern);
+
+  return parts.map((part, index) => {
+    const key = `${keyPrefix}-${index}`;
+    const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+
+    if (linkMatch) {
+      try {
+        const url = new URL(linkMatch[2]);
+        if (url.protocol === "http:" || url.protocol === "https:") {
+          return (
+            <a key={key} href={url.href} target="_blank" rel="noopener noreferrer">
+              {linkMatch[1]}
+            </a>
+          );
+        }
+      } catch {
+        // Render invalid links as plain text.
+      }
+    }
+
+    if ((part.startsWith("**") && part.endsWith("**")) ||
+        (part.startsWith("__") && part.endsWith("__"))) {
+      return <strong key={key}>{part.slice(2, -2)}</strong>;
+    }
+
+    if (part.startsWith("`") && part.endsWith("`")) {
+      return <code className="markdown-inline-code" key={key}>{part.slice(1, -1)}</code>;
+    }
+
+    if ((part.startsWith("*") && part.endsWith("*")) ||
+        (part.startsWith("_") && part.endsWith("_"))) {
+      return <em key={key}>{part.slice(1, -1)}</em>;
+    }
+
+    return part;
+  });
+}
+
+function MarkdownContent({ content }) {
+  const lines = String(content ?? "").replace(/\r\n?/g, "\n").split("\n");
+  const blocks = [];
+  let index = 0;
+
+  const isBlockStart = (line) => (
+    /^\s*`{3}/.test(line) ||
+    /^\s{0,3}#{1,6}\s+/.test(line) ||
+    /^\s{0,3}[-*+]\s+/.test(line) ||
+    /^\s{0,3}\d+[.)]\s+/.test(line) ||
+    /^\s{0,3}>\s?/.test(line) ||
+    /^\s{0,3}(---+|___+|\*\*\*+)\s*$/.test(line)
+  );
+
+  while (index < lines.length) {
+    const line = lines[index];
+
+    if (!line.trim()) {
+      index += 1;
+      continue;
+    }
+
+    const fenceMatch = line.match(/^\s*```([\w+-]*)\s*$/);
+    if (fenceMatch) {
+      const language = fenceMatch[1];
+      index += 1;
+      const codeLines = [];
+
+      while (index < lines.length && !/^\s*```\s*$/.test(lines[index])) {
+        codeLines.push(lines[index]);
+        index += 1;
+      }
+
+      if (index < lines.length) index += 1;
+
+      blocks.push(
+        <pre className="markdown-code-block" key={`block-${blocks.length}`}>
+          {language && <span className="markdown-code-language">{language}</span>}
+          <code>{codeLines.join("\n")}</code>
+        </pre>,
+      );
+      continue;
+    }
+
+    const headingMatch = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+    if (headingMatch) {
+      const Heading = `h${Math.min(headingMatch[1].length + 1, 6)}`;
+      blocks.push(
+        <Heading className="markdown-heading" key={`block-${blocks.length}`}>
+          {renderInlineMarkdown(headingMatch[2], `heading-${blocks.length}`)}
+        </Heading>,
+      );
+      index += 1;
+      continue;
+    }
+
+    if (/^\s{0,3}(---+|___+|\*\*\*+)\s*$/.test(line)) {
+      blocks.push(<hr className="markdown-divider" key={`block-${blocks.length}`} />);
+      index += 1;
+      continue;
+    }
+
+    if (/^\s{0,3}>\s?/.test(line)) {
+      const quoteLines = [];
+      while (index < lines.length && /^\s{0,3}>\s?/.test(lines[index])) {
+        quoteLines.push(lines[index].replace(/^\s{0,3}>\s?/, ""));
+        index += 1;
+      }
+      blocks.push(
+        <blockquote className="markdown-quote" key={`block-${blocks.length}`}>
+          {quoteLines.map((quoteLine, quoteIndex) => (
+            <p key={`quote-${quoteIndex}`}>
+              {renderInlineMarkdown(quoteLine, `quote-${blocks.length}-${quoteIndex}`)}
+            </p>
+          ))}
+        </blockquote>,
+      );
+      continue;
+    }
+
+    const unordered = line.match(/^\s{0,3}[-*+]\s+(.+)$/);
+    const ordered = line.match(/^\s{0,3}\d+[.)]\s+(.+)$/);
+    if (unordered || ordered) {
+      const isOrdered = Boolean(ordered);
+      const items = [];
+
+      while (index < lines.length) {
+        const itemMatch = lines[index].match(
+          isOrdered
+            ? /^\s{0,3}\d+[.)]\s+(.+)$/
+            : /^\s{0,3}[-*+]\s+(.+)$/,
+        );
+        if (!itemMatch) break;
+
+        items.push(itemMatch[1]);
+        index += 1;
+      }
+
+      const List = isOrdered ? "ol" : "ul";
+      blocks.push(
+        <List className="markdown-list" key={`block-${blocks.length}`}>
+          {items.map((item, itemIndex) => (
+            <li key={`item-${itemIndex}`}>
+              {renderInlineMarkdown(item, `list-${blocks.length}-${itemIndex}`)}
+            </li>
+          ))}
+        </List>,
+      );
+      continue;
+    }
+
+    const paragraphLines = [];
+    while (index < lines.length && lines[index].trim() && !isBlockStart(lines[index])) {
+      paragraphLines.push(lines[index].trim());
+      index += 1;
+    }
+
+    if (paragraphLines.length === 0) {
+      paragraphLines.push(lines[index]);
+      index += 1;
+    }
+
+    blocks.push(
+      <p className="markdown-paragraph" key={`block-${blocks.length}`}>
+        {renderInlineMarkdown(paragraphLines.join(" "), `paragraph-${blocks.length}`)}
+      </p>,
+    );
+  }
+
+  return <div className="markdown-content">{blocks}</div>;
+}
+
 function displayStoredContent(value) {
   if (typeof value !== "string") {
     return value == null ? "" : JSON.stringify(value, null, 2);
@@ -790,7 +963,9 @@ function App() {
               {messages.map((message) => (
                 <div className={`message-row ${message.role} ${message.isError ? "message-error" : ""}`} key={message.id}>
                   <div className="message-bubble">
-                    {message.content || (message.streaming ? "Thinking..." : "")}
+                    {message.role === "assistant" && !message.isError
+                      ? <MarkdownContent content={message.content || (message.streaming ? "Thinking..." : "")} />
+                      : message.content || (message.streaming ? "Thinking..." : "")}
                     {message.streaming && <span className="message-stream-cursor" />}
                     {message.role === "assistant" && message.model_name && (
                       <div className="message-meta">
