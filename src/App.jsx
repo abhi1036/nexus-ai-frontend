@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowUp,
@@ -47,6 +47,7 @@ const suggestions = [
 ];
 
 function App() {
+  const ambientRef = useRef(null);
   const [activeModel, setActiveModel] = useState("auto");
   const [modelOpen, setModelOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -61,6 +62,33 @@ function App() {
     () => starterChats.filter((chat) => chat.toLowerCase().includes(search.toLowerCase())),
     [search],
   );
+
+  function handleAmbientPointerMove(event) {
+    if (!ambientRef.current || event.pointerType !== "mouse") return;
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    const layer = ambientRef.current;
+
+    layer.style.setProperty("--mouse-x-primary", `${x * 28}px`);
+    layer.style.setProperty("--mouse-y-primary", `${y * 22}px`);
+    layer.style.setProperty("--mouse-x-secondary", `${x * -38}px`);
+    layer.style.setProperty("--mouse-y-secondary", `${y * -30}px`);
+    layer.style.setProperty("--mouse-x-tertiary", `${x * 20}px`);
+    layer.style.setProperty("--mouse-y-tertiary", `${y * -24}px`);
+  }
+
+  function resetAmbientPointer() {
+    if (!ambientRef.current) return;
+    const layer = ambientRef.current;
+
+    [
+      "--mouse-x-primary", "--mouse-y-primary",
+      "--mouse-x-secondary", "--mouse-y-secondary",
+      "--mouse-x-tertiary", "--mouse-y-tertiary",
+    ].forEach((property) => layer.style.setProperty(property, "0px"));
+  }
 
   function startNewChat() {
     setMessages([]);
@@ -164,8 +192,12 @@ function App() {
         )}
       </aside>
 
-      <section className="main-panel">
-        <div className="ambient-backdrop" aria-hidden="true">
+      <section
+        className="main-panel"
+        onPointerMove={handleAmbientPointerMove}
+        onPointerLeave={resetAmbientPointer}
+      >
+        <div className="ambient-backdrop" aria-hidden="true" ref={ambientRef}>
           <span className="ambient-glow ambient-glow-primary" />
           <span className="ambient-glow ambient-glow-secondary" />
           <span className="ambient-glow ambient-glow-tertiary" />
