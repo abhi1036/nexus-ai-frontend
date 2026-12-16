@@ -310,6 +310,14 @@ function App() {
         setAuthMode("verify");
         setAuthNotice(message);
         setAuthError("");
+      } else if (
+        authMode === "login" &&
+        /verify your email|email.*not verified|not verified/i.test(message)
+      ) {
+        sessionStorage.setItem("nexus_pending_verification_email", authEmail.trim());
+        setAuthMode("verify");
+        setAuthNotice("Your account exists but its email is not verified. Request a fresh verification link.");
+        setAuthError("");
       } else {
         setAuthError(message);
       }
