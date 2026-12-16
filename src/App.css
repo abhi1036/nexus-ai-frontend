@@ -208,10 +208,12 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
   border-radius: 50%;
   filter: blur(48px);
   mix-blend-mode: screen;
-  will-change: transform, opacity;
+  will-change: transform, translate, opacity;
+  transition: translate 520ms cubic-bezier(.2, .75, .25, 1);
 }
 
 .ambient-glow-primary {
+  translate: var(--mouse-x-primary, 0px) var(--mouse-y-primary, 0px);
   width: min(88vw, 1120px);
   height: min(76vh, 760px);
   top: -29%;
@@ -224,6 +226,7 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
 }
 
 .ambient-glow-secondary {
+  translate: var(--mouse-x-secondary, 0px) var(--mouse-y-secondary, 0px);
   width: min(74vw, 940px);
   height: min(72vh, 760px);
   right: -25%;
@@ -236,6 +239,7 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
 }
 
 .ambient-glow-tertiary {
+  translate: var(--mouse-x-tertiary, 0px) var(--mouse-y-tertiary, 0px);
   width: min(68vw, 820px);
   height: min(62vh, 650px);
   left: -28%;
@@ -269,5 +273,7 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
   .ambient-glow {
     animation: none;
     transform: none;
+    translate: none;
+    transition: none;
   }
 }
