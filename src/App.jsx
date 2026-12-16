@@ -242,14 +242,23 @@ function App() {
       setAuthOpen(false);
       setAuthMode("login");
     } catch (error) {
-      setAuthError(
-        getAuthError(
-          error,
-          authMode === "register"
-            ? "Registration could not be completed. Please try again."
-            : "Sign in failed. Check your credentials and email verification.",
-        ),
+      const message = getAuthError(
+        error,
+        authMode === "register"
+          ? "Registration could not be completed. Please try again."
+          : "Sign in failed. Check your credentials and email verification.",
       );
+
+      if (
+        authMode === "register" &&
+        /account was created|verification email could not be sent/i.test(message)
+      ) {
+        setAuthMode("verify");
+        setAuthNotice(message);
+        setAuthError("");
+      } else {
+        setAuthError(message);
+      }
     } finally {
       setAuthBusy(false);
     }
