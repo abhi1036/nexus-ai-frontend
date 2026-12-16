@@ -32,6 +32,7 @@ import {
   logout as logoutUser,
   register as registerUser,
   resendVerification,
+  verifyEmail,
 } from "./api/client.js";
 import "./App.css";
 
@@ -58,6 +59,7 @@ const suggestions = [
 
 function App() {
   const ambientRef = useRef(null);
+  const verificationStartedRef = useRef(false);
   const [activeModel, setActiveModel] = useState("auto");
   const [modelOpen, setModelOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -79,6 +81,60 @@ function App() {
   const [authNotice, setAuthNotice] = useState("");
   const [resendBusy, setResendBusy] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+
+  useEffect(() => {
+    if (window.location.pathname !== "/verify-email") return undefined;
+
+    const verificationUrl = new URL(window.location.href);
+    const verificationToken = verificationUrl.searchParams.get("token");
+    const pendingEmail = sessionStorage.getItem("nexus_pending_verification_email") || "";
+
+    setAuthOpen(true);
+    setAuthEmail(pendingEmail);
+
+    if (!verificationToken) {
+      setAuthMode("verify");
+      setAuthError("This verification link is missing its token. Request a new verification email.");
+      return undefined;
+    }
+
+    if (verificationStartedRef.current) return undefined;
+    verificationStartedRef.current = true;
+
+    setAuthMode("verifying");
+    setAuthError("");
+    setAuthNotice("");
+
+    // Remove the one-time token from the visible address bar and browser history.
+    window.history.replaceState({}, document.title, "/verify-email");
+
+    let isMounted = true;
+
+    verifyEmail(verificationToken)
+      .then((result) => {
+        if (!isMounted) return;
+        sessionStorage.removeItem("nexus_pending_verification_email");
+        setAuthMode("verified");
+        setAuthNotice(
+          result?.message || "Your email has been verified. You can now sign in.",
+        );
+      })
+      .catch((error) => {
+        if (!isMounted) return;
+        const detail = error?.response?.data?.detail;
+        const message = Array.isArray(detail)
+          ? detail.map((item) => item.msg).filter(Boolean).join(" ")
+          : typeof detail === "string"
+            ? detail
+            : "This verification link is invalid or expired. Request a new verification email.";
+        setAuthMode("verify");
+        setAuthError(message);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!hasAccessToken()) return undefined;
@@ -226,6 +282,7 @@ function App() {
     try {
       if (authMode === "register") {
         const result = await registerUser(authEmail.trim(), authPassword);
+        sessionStorage.setItem("nexus_pending_verification_email", authEmail.trim());
         setAuthPassword("");
         setAuthMode("verify");
         setAuthNotice(
@@ -238,6 +295,7 @@ function App() {
       await loginUser(authEmail.trim(), authPassword);
       const user = await getCurrentUser();
       setCurrentUser(user);
+      sessionStorage.removeItem("nexus_pending_verification_email");
       setAuthPassword("");
       setAuthOpen(false);
       setAuthMode("login");
@@ -253,6 +311,7 @@ function App() {
         authMode === "register" &&
         /account was created|verification email could not be sent/i.test(message)
       ) {
+        sessionStorage.setItem("nexus_pending_verification_email", authEmail.trim());
         setAuthMode("verify");
         setAuthNotice(message);
         setAuthError("");
@@ -577,13 +636,51 @@ function App() {
                   {authBusy ? "Signing out..." : "Sign out"}
                 </button>
               </>
+            ) : authMode === "verifying" ? (
+              <>
+                <div className="auth-kicker">SECURE VERIFICATION</div>
+                <h2 id="auth-title">Verifying your email.</h2>
+                <p className="auth-description">Please keep this window open while Nexus AI validates your verification link.</p>
+                <div className="auth-verification-loader" aria-label="Verifying email">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </>
+            ) : authMode === "verified" ? (
+              <>
+                <div className="auth-kicker">EMAIL VERIFIED</div>
+                <h2 id="auth-title">You're all set.</h2>
+                <p className="auth-description">Your email address is verified. Sign in to access your Nexus AI workspace.</p>
+                {authNotice && <div className="auth-notice">{authNotice}</div>}
+                <button
+                  type="button"
+                  className="auth-submit"
+                  onClick={() => { setAuthMode("login"); setAuthError(""); setAuthNotice(""); }}
+                >
+                  Continue to sign in
+                </button>
+              </>
             ) : authMode === "verify" ? (
               <>
-                <div className="auth-kicker">ONE LAST STEP</div>
-                <h2 id="auth-title">Check your inbox.</h2>
-                <p className="auth-description">
-                  Complete email verification for <strong>{authEmail}</strong> before signing in.
-                </p>
+                <div className="auth-kicker">EMAIL VERIFICATION</div>
+                <h2 id="auth-title">Verify your account.</h2>
+                <p className="auth-description">Enter the account email address and request a fresh verification link.</p>
+                <div className="auth-form">
+                  <label htmlFor="resend-email">Email address</label>
+                  <div className="auth-input-wrap">
+                    <Mail size={16} />
+                    <input
+                      id="resend-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={authEmail}
+                      onChange={(event) => setAuthEmail(event.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
                 {authNotice && <div className="auth-notice">{authNotice}</div>}
                 {authError && <div className="auth-error">{authError}</div>}
                 <button
