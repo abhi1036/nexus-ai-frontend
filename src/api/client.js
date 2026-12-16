@@ -177,13 +177,13 @@ export async function streamChat(payload, handlers = {}) {
 
   function processEventBlock(block) {
     const dataLines = block
-      .split(/\\r?\\n/)
+      .split(/\r?\n/)
       .filter((line) => line.startsWith("data:"))
       .map((line) => line.slice(5).trimStart());
 
     if (dataLines.length === 0) return;
 
-    const data = dataLines.join("\\n");
+    const data = dataLines.join("\n");
     if (data === "[DONE]") {
       finished = true;
       return;
@@ -218,13 +218,13 @@ export async function streamChat(payload, handlers = {}) {
       if (done) break;
 
       buffer += decoder.decode(value, { stream: true });
-      let boundary = buffer.indexOf("\\n\\n");
+      let boundary = buffer.indexOf("\n\n");
 
       while (boundary !== -1) {
-        const block = buffer.slice(0, boundary).replace(/\\r$/, "");
+        const block = buffer.slice(0, boundary).replace(/\r$/, "");
         buffer = buffer.slice(boundary + 2);
         processEventBlock(block);
-        boundary = buffer.indexOf("\\n\\n");
+        boundary = buffer.indexOf("\n\n");
 
         if (finished) break;
       }
