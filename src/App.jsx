@@ -20,18 +20,24 @@ import {
   ShieldCheck,
   Sparkles,
   SquarePen,
+  Trash2,
   Zap,
 } from "lucide-react";
 import {
   checkApiHealth,
   clearAccessToken,
+  createSession,
+  deleteSession,
   fetchModels,
+  fetchSession,
+  fetchSessions,
   getCurrentUser,
   hasAccessToken,
   login as loginUser,
   logout as logoutUser,
   register as registerUser,
   resendVerification,
+  streamChat,
   verifyEmail,
 } from "./api/client.js";
 import "./App.css";
@@ -43,13 +49,6 @@ const autoModel = {
   tag: "RECOMMENDED",
 };
 
-const starterChats = [
-  "Design a scalable API architecture",
-  "Explain Linux process management",
-  "AWS high availability patterns",
-  "Python data structures",
-];
-
 const suggestions = [
   { title: "Build something", description: "Design systems & write code", icon: Cpu, prompt: "Help me design a scalable backend architecture." },
   { title: "Explore an idea", description: "Learn, reason & discover", icon: Sparkles, prompt: "Explain a complex topic in a simple way." },
@@ -57,15 +56,39 @@ const suggestions = [
   { title: "Work with files", description: "Summarize & analyze content", icon: FileText, prompt: "Help me summarize and analyze a document." },
 ];
 
+function displayStoredContent(value) {
+  if (typeof value !== "string") {
+    return value == null ? "" : JSON.stringify(value, null, 2);
+  }
+
+  const trimmed = value.trim();
+  if (trimmed.startsWith("[") || trimmed.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      return typeof parsed === "string" ? parsed : JSON.stringify(parsed, null, 2);
+    } catch {
+      return value;
+    }
+  }
+
+  return value;
+}
+
 function App() {
   const ambientRef = useRef(null);
   const verificationStartedRef = useRef(false);
+  const messagesEndRef = useRef(null);
   const [activeModel, setActiveModel] = useState("auto");
   const [modelOpen, setModelOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState([]);
+  const [sessions, setSessions] = useState([]);
+  const [activeSessionId, setActiveSessionId] = useState(null);
   const [activeChat, setActiveChat] = useState("new");
+  const [sessionActionId, setSessionActionId] = useState(null);
+  const [chatBusy, setChatBusy] = useState(false);
+  const [chatError, setChatError] = useState("");
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const [apiStatus, setApiStatus] = useState("checking");
@@ -213,9 +236,37 @@ function App() {
 
   const selectedModel = models.find((model) => model.id === activeModel) ?? autoModel;
   const filteredChats = useMemo(
-    () => starterChats.filter((chat) => chat.toLowerCase().includes(search.toLowerCase())),
-    [search],
+    () => sessions.filter((session) =>
+      session.title.toLowerCase().includes(search.toLowerCase()),
+    ),
+    [sessions, search],
   );
+
+  useEffect(() => {
+    if (!currentUser) return undefined;
+
+    let isMounted = true;
+    const timer = window.setTimeout(() => {
+      fetchSessions(search.trim() ? { search: search.trim() } : {})
+        .then((data) => {
+          if (isMounted) setSessions(Array.isArray(data) ? data : []);
+        })
+        .catch(() => {
+          if (isMounted) {
+            setChatError("Could not load your conversations. Please refresh the page.");
+          }
+        });
+    }, search.trim() ? 250 : 0);
+
+    return () => {
+      isMounted = false;
+      window.clearTimeout(timer);
+    };
+  }, [currentUser, search]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages]);
 
   function handleAmbientPointerMove(event) {
     if (!ambientRef.current || event.pointerType === "touch") return;
@@ -251,10 +302,66 @@ function App() {
   }
 
   function startNewChat() {
+    if (chatBusy) return;
     setMessages([]);
     setPrompt("");
+    setActiveSessionId(null);
     setActiveChat("new");
+    setChatError("");
     setModelOpen(false);
+  }
+
+  async function openSession(session) {
+    if (chatBusy || sessionActionId) return;
+
+    setSessionActionId(session.id);
+    setChatError("");
+
+    try {
+      const detail = await fetchSession(session.id);
+      setActiveSessionId(detail.id);
+      setActiveChat(detail.title);
+      setPrompt("");
+      setMessages((detail.messages ?? []).map((message) => ({
+        id: message.id,
+        role: message.role,
+        content: displayStoredContent(message.content),
+        model_name: message.model_name,
+        prompt_tokens: message.prompt_tokens,
+        completion_tokens: message.completion_tokens,
+        total_time: message.total_time,
+        created_at: message.created_at,
+      })));
+      setModelOpen(false);
+    } catch (error) {
+      setChatError(getAuthError(
+        error,
+        "Could not open this conversation. Please try again.",
+      ));
+    } finally {
+      setSessionActionId(null);
+    }
+  }
+
+  async function removeSession(event, session) {
+    event.stopPropagation();
+    if (chatBusy || sessionActionId) return;
+    if (!window.confirm(`Delete "${session.title}"? This cannot be undone.`)) return;
+
+    setSessionActionId(session.id);
+    try {
+      await deleteSession(session.id);
+      setSessions((current) => current.filter((item) => item.id !== session.id));
+      if (activeSessionId === session.id) {
+        setMessages([]);
+        setActiveSessionId(null);
+        setActiveChat("new");
+      }
+    } catch (error) {
+      setChatError(getAuthError(error, "Could not delete this conversation."));
+    } finally {
+      setSessionActionId(null);
+    }
   }
 
   function openAuth(mode = "login") {
@@ -355,23 +462,138 @@ function App() {
     } finally {
       clearAccessToken();
       setCurrentUser(null);
+      setSessions([]);
+      setMessages([]);
+      setActiveSessionId(null);
+      setActiveChat("new");
       setAuthBusy(false);
       setAuthOpen(false);
       setAuthMode("login");
     }
   }
 
-  function sendMessage(event) {
+  async function sendMessage(event) {
     event.preventDefault();
     const value = prompt.trim();
-    if (!value) return;
+    if (!value || chatBusy) return;
 
+    if (!currentUser) {
+      setAuthMode("login");
+      setAuthError("Sign in to start a conversation with Nexus AI.");
+      setAuthOpen(true);
+      return;
+    }
+
+    const userMessageId = crypto.randomUUID();
+    const assistantMessageId = crypto.randomUUID();
+    const title = value.length > 52 ? `${value.slice(0, 52).trim()}…` : value;
+
+    setChatBusy(true);
+    setChatError("");
+    setPrompt("");
     setMessages((current) => [
       ...current,
-      { id: crypto.randomUUID(), role: "user", content: value },
+      {
+        id: userMessageId,
+        role: "user",
+        content: value,
+        created_at: new Date().toISOString(),
+      },
+      {
+        id: assistantMessageId,
+        role: "assistant",
+        content: "",
+        streaming: true,
+      },
     ]);
-    setPrompt("");
-    setActiveChat(value.length > 30 ? `${value.slice(0, 30)}…` : value);
+
+    let sessionId = activeSessionId;
+
+    try {
+      if (!sessionId) {
+        const created = await createSession(title);
+        sessionId = created.id;
+        setActiveSessionId(created.id);
+        setActiveChat(created.title);
+        setSessions((current) => [
+          created,
+          ...current.filter((session) => session.id !== created.id),
+        ]);
+      }
+
+      const payload = {
+        messages: [{ role: "user", content: value }],
+        session_id: sessionId,
+        model: activeModel === "auto" ? null : activeModel,
+        temperature: 0.6,
+        max_tokens: 2048,
+        enable_thinking: false,
+      };
+
+      const result = await streamChat(payload, {
+        onContent: (chunk) => {
+          setMessages((current) => current.map((message) =>
+            message.id === assistantMessageId
+              ? { ...message, content: message.content + chunk }
+              : message,
+          ));
+        },
+        onMetrics: (metrics) => {
+          setMessages((current) => current.map((message) =>
+            message.id === assistantMessageId
+              ? {
+                  ...message,
+                  model_id: metrics.model_id,
+                  model_name: metrics.model_name,
+                  prompt_tokens: metrics.prompt_tokens,
+                  completion_tokens: metrics.completion_tokens,
+                  first_token_latency: metrics.first_token_latency,
+                  total_time: metrics.total_time,
+                }
+              : message,
+          ));
+        },
+      });
+
+      setMessages((current) => current.map((message) =>
+        message.id === assistantMessageId
+          ? { ...message, streaming: false, ...(result.metrics ?? {}) }
+          : message,
+      ));
+
+      fetchSessions()
+        .then((data) => setSessions(Array.isArray(data) ? data : []))
+        .catch(() => {});
+    } catch (error) {
+      const message = getAuthError(
+        error,
+        "Nexus AI could not complete this response. Please try again.",
+      );
+
+      setMessages((current) => current.map((item) => {
+        if (item.id !== assistantMessageId) return item;
+
+        return {
+          ...item,
+          streaming: false,
+          isError: true,
+          content: item.content
+            ? `${item.content}\\n\\nResponse interrupted: ${message}`
+            : message,
+        };
+      }));
+
+      if (error?.status === 401) {
+        clearAccessToken();
+        setCurrentUser(null);
+        setSessions([]);
+        setAuthMode("login");
+        setAuthError("Your session expired. Please sign in again.");
+        setAuthOpen(true);
+      }
+    } finally {
+      setChatBusy(false);
+    }
   }
 
   return (
@@ -418,19 +640,41 @@ function App() {
               <button className="icon-button" aria-label="More options"><MoreHorizontal size={17} /></button>
             </div>
             <div className="history-list">
-              <div className="history-label">RECENT</div>
-              {filteredChats.map((chat, index) => (
-                <button
-                  key={chat}
-                  className={`history-item ${activeChat === chat ? "history-active" : ""}`}
-                  onClick={() => { setActiveChat(chat); setMessages([]); }}
-                >
-                  <MessageSquare size={15} />
-                  <span>{chat}</span>
-                  {index === 0 && <span className="history-dot" />}
-                </button>
+              <div className="history-label">RECENT CONVERSATIONS</div>
+              {sessionsLoading && (
+                <p className="empty-search">Loading conversations...</p>
+              )}
+              {filteredChats.map((session) => (
+                <div className="history-item-row" key={session.id}>
+                  <button
+                    type="button"
+                    className={`history-item ${activeSessionId === session.id ? "history-active" : ""}`}
+                    onClick={() => openSession(session)}
+                    disabled={Boolean(sessionActionId) || chatBusy}
+                    title={session.title}
+                  >
+                    <MessageSquare size={15} />
+                    <span>{session.title}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="history-delete-button"
+                    onClick={(event) => removeSession(event, session)}
+                    disabled={Boolean(sessionActionId) || chatBusy}
+                    aria-label={`Delete ${session.title}`}
+                    title="Delete conversation"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
               ))}
-              {filteredChats.length === 0 && <p className="empty-search">No matching conversations</p>}
+              {!sessionsLoading && filteredChats.length === 0 && (
+                <p className="empty-search">
+                  {currentUser
+                    ? search.trim() ? "No matching conversations" : "No conversations yet"
+                    : "Sign in to view your conversations"}
+                </p>
+              )}
             </div>
 
             <div className="sidebar-bottom">
@@ -534,22 +778,40 @@ function App() {
             </div>
           ) : (
             <div className="conversation-view">
-              <div className="conversation-date">LOCAL PREVIEW · NOT CONNECTED TO AI YET</div>
+              <div className="conversation-date">
+                {activeChat === "new" ? "NEW CONVERSATION" : activeChat}
+              </div>
               {messages.map((message) => (
-                <div className={`message-row ${message.role}`} key={message.id}>
-                  <div className="message-bubble">{message.content}</div>
+                <div className={`message-row ${message.role} ${message.isError ? "message-error" : ""}`} key={message.id}>
+                  <div className="message-bubble">
+                    {message.content || (message.streaming ? "Thinking..." : "")}
+                    {message.streaming && <span className="message-stream-cursor" />}
+                    {message.role === "assistant" && message.model_name && (
+                      <div className="message-meta">
+                        <span>{message.model_name}</span>
+                        {Number.isFinite(message.total_time) && (
+                          <span>{message.total_time.toFixed(2)}s</span>
+                        )}
+                        {Number.isFinite(message.completion_tokens) && (
+                          <span>{message.completion_tokens} tokens</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               ))}
-              <div className="mock-response-note"><Sparkles size={14} /> Your message is displayed locally. API streaming will be connected in the next milestone.</div>
+              {chatError && <div className="chat-inline-error">{chatError}</div>}
+              <div ref={messagesEndRef} />
             </div>
           )}
         </div>
 
         <footer className="composer-area">
-          <form className="composer" onSubmit={sendMessage}>
+          <form className={`composer ${chatBusy ? "composer-busy" : ""}`} onSubmit={sendMessage}>
             <textarea
               value={prompt}
               onChange={(event) => setPrompt(event.target.value)}
+              disabled={chatBusy}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
@@ -600,13 +862,19 @@ function App() {
               </div>
               <div className="composer-right">
                 <span className="composer-hint">ENTER TO SEND</span>
-                <button type="submit" className="send-button" disabled={!prompt.trim()} aria-label="Send message">
-                  <ArrowUp size={18} />
+                <button type="submit" className="send-button" disabled={!prompt.trim() || chatBusy || !currentUser} aria-label="Send message">
+                  {chatBusy ? <Activity size={18} className="send-loading-icon" /> : <ArrowUp size={18} />}
                 </button>
               </div>
             </div>
           </form>
-          <div className="disclaimer">Nexus AI is in development. Messages are local-only in this preview. <span>·</span> Multiple models, one workspace</div>
+          <div className="disclaimer">
+            {chatBusy
+              ? "Nexus AI is generating a response..."
+              : currentUser
+                ? "Responses are streamed from your selected model. Verify important information."
+                : "Sign in to start a conversation. · Multiple models, one workspace"}
+          </div>
         </footer>
       </section>
       {authOpen && (
