@@ -3,6 +3,7 @@ import {
   Activity,
   ArrowUp,
   Check,
+  Copy,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -14,6 +15,8 @@ import {
   Menu,
   MessageSquare,
   MoreHorizontal,
+  Pencil,
+  Square,
   Paperclip,
   Search,
   Settings2,
@@ -38,6 +41,7 @@ import {
   register as registerUser,
   resendVerification,
   streamChat,
+  updateSession,
   verifyEmail,
 } from "./api/client.js";
 import "./App.css";
@@ -97,7 +101,7 @@ function renderInlineMarkdown(text, keyPrefix) {
   });
 }
 
-function MarkdownContent({ content }) {
+function MarkdownContent({ content, messageId, onCopyCode, copiedItemId }) {
   const lines = String(content ?? "").replace(/\r\n?/g, "\n").split("\n");
   const blocks = [];
   let index = 0;
@@ -132,11 +136,24 @@ function MarkdownContent({ content }) {
 
       if (index < lines.length) index += 1;
 
+      const codeBlockId = `${messageId}-code-${blocks.length}`;
       blocks.push(
-        <pre className="markdown-code-block" key={`block-${blocks.length}`}>
-          {language && <span className="markdown-code-language">{language}</span>}
-          <code>{codeLines.join("\n")}</code>
-        </pre>,
+        <div className="markdown-code-wrapper" key={`block-${blocks.length}`}>
+          <pre className="markdown-code-block">
+            {language && <span className="markdown-code-language">{language}</span>}
+            <button
+              type="button"
+              className="code-copy-button"
+              onClick={() => onCopyCode(codeLines.join("\n"), codeBlockId)}
+              aria-label="Copy code block"
+              title="Copy code"
+            >
+              {copiedItemId === codeBlockId ? <Check size={13} /> : <Copy size={13} />}
+              <span>{copiedItemId === codeBlockId ? "Copied" : "Copy"}</span>
+            </button>
+            <code>{codeLines.join("\n")}</code>
+          </pre>
+        </div>,
       );
       continue;
     }
@@ -251,6 +268,7 @@ function App() {
   const ambientRef = useRef(null);
   const verificationStartedRef = useRef(false);
   const messagesEndRef = useRef(null);
+  const activeChatControllerRef = useRef(null);
   const [activeModel, setActiveModel] = useState("auto");
   const [modelOpen, setModelOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -263,6 +281,7 @@ function App() {
   const [sessionActionId, setSessionActionId] = useState(null);
   const [chatBusy, setChatBusy] = useState(false);
   const [chatError, setChatError] = useState("");
+  const [copiedItemId, setCopiedItemId] = useState("");
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const [apiStatus, setApiStatus] = useState("checking");
@@ -446,6 +465,36 @@ function App() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
 
+  useEffect(() => {
+    function handleKeyboardShortcuts(event) {
+      const modifierPressed = event.ctrlKey || event.metaKey;
+      if (!modifierPressed || authOpen) return;
+
+      if (event.key.toLowerCase() === "k" && !event.shiftKey) {
+        event.preventDefault();
+        startNewChat();
+        return;
+      }
+
+      if (event.key.toLowerCase() === "s" && event.shiftKey) {
+        event.preventDefault();
+        setShowSearch(true);
+        window.requestAnimationFrame(() => {
+          document.getElementById("conversation-search")?.focus();
+        });
+        return;
+      }
+
+      if (event.key === "Enter" && prompt.trim() && !chatBusy) {
+        event.preventDefault();
+        document.querySelector(".composer")?.requestSubmit();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyboardShortcuts);
+    return () => window.removeEventListener("keydown", handleKeyboardShortcuts);
+  }, [authOpen, prompt, chatBusy]);
+
   function handleAmbientPointerMove(event) {
     if (!ambientRef.current || event.pointerType === "touch") return;
 
@@ -540,6 +589,49 @@ function App() {
     } finally {
       setSessionActionId(null);
     }
+  }
+
+  async function renameSession(event, session) {
+    event.stopPropagation();
+    if (chatBusy || sessionActionId) return;
+
+    const proposedTitle = window.prompt("Rename conversation", session.title);
+    if (proposedTitle === null) return;
+
+    const title = proposedTitle.trim().slice(0, 255);
+    if (!title || title === session.title) return;
+
+    setSessionActionId(session.id);
+    setChatError("");
+
+    try {
+      const updated = await updateSession(session.id, { title });
+      setSessions((current) => current.map((item) =>
+        item.id === session.id ? { ...item, ...updated } : item,
+      ));
+      if (activeSessionId === session.id) {
+        setActiveChat(updated.title);
+      }
+    } catch (error) {
+      setChatError(getAuthError(error, "Could not rename this conversation."));
+    } finally {
+      setSessionActionId(null);
+    }
+  }
+
+  async function copyToClipboard(text, itemId) {
+    if (!text) return;
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedItemId(itemId);
+    } catch {
+      setChatError("Clipboard access was blocked by the browser. Check site permissions and try again.");
+    }
+  }
+
+  function stopGeneration() {
+    activeChatControllerRef.current?.abort();
   }
 
   function openAuth(mode = "login") {
@@ -666,9 +758,12 @@ function App() {
     const userMessageId = crypto.randomUUID();
     const assistantMessageId = crypto.randomUUID();
     const title = value.length > 52 ? `${value.slice(0, 52).trim()}…` : value;
+    const controller = new AbortController();
 
+    activeChatControllerRef.current = controller;
     setChatBusy(true);
     setChatError("");
+    setCopiedItemId("");
     setPrompt("");
     setMessages((current) => [
       ...current,
@@ -700,6 +795,10 @@ function App() {
         ]);
       }
 
+      if (controller.signal.aborted) {
+        throw new DOMException("Generation stopped by user.", "AbortError");
+      }
+
       const payload = {
         messages: [{ role: "user", content: value }],
         session_id: sessionId,
@@ -710,6 +809,7 @@ function App() {
       };
 
       const result = await streamChat(payload, {
+        signal: controller.signal,
         onContent: (chunk) => {
           setMessages((current) => current.map((message) =>
             message.id === assistantMessageId
@@ -739,42 +839,58 @@ function App() {
           ? { ...message, streaming: false, ...(result.metrics ?? {}) }
           : message,
       ));
+    } catch (error) {
+      if (error?.name === "AbortError") {
+        setMessages((current) => current.map((item) => {
+          if (item.id !== assistantMessageId) return item;
 
+          return {
+            ...item,
+            streaming: false,
+            stopped: true,
+            content: item.content
+              ? `${item.content}\n\nGeneration stopped.`
+              : "Generation stopped.",
+          };
+        }));
+      } else {
+        const message = getAuthError(
+          error,
+          "Nexus AI could not complete this response. Please try again.",
+        );
+
+        setMessages((current) => current.map((item) => {
+          if (item.id !== assistantMessageId) return item;
+
+          return {
+            ...item,
+            streaming: false,
+            isError: true,
+            content: item.content
+              ? `${item.content}\n\nResponse interrupted: ${message}`
+              : message,
+          };
+        }));
+
+        if (error?.status === 401) {
+          clearAccessToken();
+          setCurrentUser(null);
+          setSessions([]);
+          setAuthMode("login");
+          setAuthError("Your session expired. Please sign in again.");
+          setAuthOpen(true);
+        }
+      }
+    } finally {
+      if (activeChatControllerRef.current === controller) {
+        activeChatControllerRef.current = null;
+      }
+      setChatBusy(false);
       fetchSessions()
         .then((data) => setSessions(Array.isArray(data) ? data : []))
         .catch(() => {});
-    } catch (error) {
-      const message = getAuthError(
-        error,
-        "Nexus AI could not complete this response. Please try again.",
-      );
-
-      setMessages((current) => current.map((item) => {
-        if (item.id !== assistantMessageId) return item;
-
-        return {
-          ...item,
-          streaming: false,
-          isError: true,
-          content: item.content
-            ? `${item.content}\\n\\nResponse interrupted: ${message}`
-            : message,
-        };
-      }));
-
-      if (error?.status === 401) {
-        clearAccessToken();
-        setCurrentUser(null);
-        setSessions([]);
-        setAuthMode("login");
-        setAuthError("Your session expired. Please sign in again.");
-        setAuthOpen(true);
-      }
-    } finally {
-      setChatBusy(false);
     }
   }
-
   return (
     <main className="app-shell">
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}>
@@ -795,8 +911,8 @@ function App() {
 
         {sidebarOpen ? (
           <>
-            <button className="new-chat-button" onClick={startNewChat}>
-              <SquarePen size={16} /><span>New conversation</span><kbd>⌘ K</kbd>
+            <button className="new-chat-button" onClick={startNewChat} title="New conversation (Ctrl+K)">
+              <SquarePen size={16} /><span>New conversation</span><kbd>Ctrl K</kbd>
             </button>
 
             <div className="sidebar-tools">
@@ -805,6 +921,7 @@ function App() {
               </button>
               {showSearch && (
                 <input
+                  id="conversation-search"
                   className="search-input"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -834,6 +951,16 @@ function App() {
                   >
                     <MessageSquare size={15} />
                     <span>{session.title}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="history-action-button"
+                    onClick={(event) => renameSession(event, session)}
+                    disabled={Boolean(sessionActionId) || chatBusy}
+                    aria-label={`Rename ${session.title}`}
+                    title="Rename conversation"
+                  >
+                    <Pencil size={13} />
                   </button>
                   <button
                     type="button"
@@ -964,9 +1091,33 @@ function App() {
                 <div className={`message-row ${message.role} ${message.isError ? "message-error" : ""}`} key={message.id}>
                   <div className="message-bubble">
                     {message.role === "assistant" && !message.isError
-                      ? <MarkdownContent content={message.content || (message.streaming ? "Thinking..." : "")} />
+                      ? (
+                        <MarkdownContent
+                          content={message.content || (message.streaming ? "Thinking..." : "")}
+                          messageId={message.id}
+                          onCopyCode={copyToClipboard}
+                          copiedItemId={copiedItemId}
+                        />
+                      )
                       : message.content || (message.streaming ? "Thinking..." : "")}
                     {message.streaming && <span className="message-stream-cursor" />}
+                    {message.role === "assistant" && !message.streaming && message.content && !message.stopped && (
+                      <div className="message-actions">
+                        <button
+                          type="button"
+                          className="message-copy-button"
+                          onClick={() => copyToClipboard(message.content, message.id)}
+                          title="Copy response"
+                          aria-label="Copy response"
+                        >
+                          {copiedItemId === message.id ? <Check size={14} /> : <Copy size={14} />}
+                          <span>{copiedItemId === message.id ? "Copied" : "Copy response"}</span>
+                        </button>
+                      </div>
+                    )}
+                    {message.stopped && (
+                      <div className="message-stopped-label">Generation stopped · partial response is not saved to history</div>
+                    )}
                     {message.role === "assistant" && message.model_name && (
                       <div className="message-meta">
                         <span>{message.model_name}</span>
@@ -1042,10 +1193,22 @@ function App() {
                 </div>
               </div>
               <div className="composer-right">
-                <span className="composer-hint">ENTER TO SEND</span>
-                <button type="submit" className="send-button" disabled={!prompt.trim() || chatBusy || !currentUser} aria-label="Send message">
-                  {chatBusy ? <Activity size={18} className="send-loading-icon" /> : <ArrowUp size={18} />}
-                </button>
+                <span className="composer-hint">{chatBusy ? "GENERATING" : "ENTER TO SEND"}</span>
+                {chatBusy ? (
+                  <button
+                    type="button"
+                    className="send-button stop-button"
+                    onClick={stopGeneration}
+                    aria-label="Stop generation"
+                    title="Stop generation"
+                  >
+                    <Square size={13} fill="currentColor" />
+                  </button>
+                ) : (
+                  <button type="submit" className="send-button" disabled={!prompt.trim() || !currentUser} aria-label="Send message">
+                    <ArrowUp size={18} />
+                  </button>
+                )}
               </div>
             </div>
           </form>
