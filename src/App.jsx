@@ -64,25 +64,35 @@ function App() {
   );
 
   function handleAmbientPointerMove(event) {
-    if (!ambientRef.current || event.pointerType !== "mouse") return;
+    if (!ambientRef.current) return;
 
     const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    if (!bounds.width || !bounds.height) return;
+
+    const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+    const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+    const offsetX = (x - 0.5) * 110;
+    const offsetY = (y - 0.5) * 90;
     const layer = ambientRef.current;
 
-    layer.style.setProperty("--mouse-x-primary", `${x * 28}px`);
-    layer.style.setProperty("--mouse-y-primary", `${y * 22}px`);
-    layer.style.setProperty("--mouse-x-secondary", `${x * -38}px`);
-    layer.style.setProperty("--mouse-y-secondary", `${y * -30}px`);
-    layer.style.setProperty("--mouse-x-tertiary", `${x * 20}px`);
-    layer.style.setProperty("--mouse-y-tertiary", `${y * -24}px`);
+    // A direct cursor-following light makes the interaction visible;
+    // the three slower layers add depth behind it.
+    layer.style.setProperty("--cursor-x", `${x * 100}%`);
+    layer.style.setProperty("--cursor-y", `${y * 100}%`);
+    layer.style.setProperty("--cursor-light-opacity", "1");
+    layer.style.setProperty("--mouse-x-primary", `${offsetX * 0.55}px`);
+    layer.style.setProperty("--mouse-y-primary", `${offsetY * 0.55}px`);
+    layer.style.setProperty("--mouse-x-secondary", `${offsetX * -0.8}px`);
+    layer.style.setProperty("--mouse-y-secondary", `${offsetY * -0.8}px`);
+    layer.style.setProperty("--mouse-x-tertiary", `${offsetX * 0.35}px`);
+    layer.style.setProperty("--mouse-y-tertiary", `${offsetY * -0.4}px`);
   }
 
   function resetAmbientPointer() {
     if (!ambientRef.current) return;
     const layer = ambientRef.current;
 
+    layer.style.setProperty("--cursor-light-opacity", "0");
     [
       "--mouse-x-primary", "--mouse-y-primary",
       "--mouse-x-secondary", "--mouse-y-secondary",
@@ -194,8 +204,8 @@ function App() {
 
       <section
         className="main-panel"
-        onPointerMove={handleAmbientPointerMove}
-        onPointerLeave={resetAmbientPointer}
+        onMouseMove={handleAmbientPointerMove}
+        onMouseLeave={resetAmbientPointer}
       >
         <div className="ambient-backdrop" aria-hidden="true" ref={ambientRef}>
           <span className="ambient-glow ambient-glow-primary" />
