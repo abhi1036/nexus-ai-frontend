@@ -207,6 +207,14 @@ function App() {
           <span className="ambient-glow ambient-glow-primary" />
           <span className="ambient-glow ambient-glow-secondary" />
           <span className="ambient-glow ambient-glow-tertiary" />
+          <span className="ambient-particle particle-one" />
+          <span className="ambient-particle particle-two" />
+          <span className="ambient-particle particle-three" />
+          <span className="ambient-particle particle-four" />
+          <span className="ambient-particle particle-five" />
+          <span className="ambient-particle particle-six" />
+          <span className="ambient-particle particle-seven" />
+          <span className="ambient-particle particle-eight" />
         </div>
         <header className="topbar">
           <div className="topbar-left">
