@@ -192,9 +192,6 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
 
 /* Visible but restrained aurora lighting, layered behind all interface content. */
 .ambient-backdrop {
-  --cursor-x: 50%;
-  --cursor-y: 50%;
-  --cursor-light-opacity: 0;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -205,27 +202,6 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
     linear-gradient(125deg, #09080e 0%, #100b18 52%, #09080e 100%);
 }
 
-/* A soft light follows the exact cursor position across the chat workspace. */
-.ambient-backdrop::before {
-  content: "";
-  position: absolute;
-  z-index: 2;
-  inset: -10%;
-  pointer-events: none;
-  opacity: var(--cursor-light-opacity);
-  background:
-    radial-gradient(
-      ellipse 34vw 32vh at var(--cursor-x) var(--cursor-y),
-      rgba(164, 111, 226, 0.32) 0%,
-      rgba(130, 82, 190, 0.19) 32%,
-      rgba(91, 57, 139, 0.08) 54%,
-      transparent 75%
-    );
-  filter: blur(22px);
-  mix-blend-mode: screen;
-  transition: opacity 420ms ease;
-}
-
 .ambient-glow {
   position: absolute;
   display: block;
@@ -234,7 +210,7 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
   filter: blur(48px);
   mix-blend-mode: screen;
   will-change: transform, translate, opacity;
-  transition: translate 520ms cubic-bezier(.2, .75, .25, 1);
+  transition: translate 360ms cubic-bezier(.2, .75, .25, 1);
 }
 
 .ambient-glow-primary {
@@ -302,7 +278,4 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
     transition: none;
   }
 
-  .ambient-backdrop::before {
-    transition: none;
-  }
 }
