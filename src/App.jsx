@@ -465,6 +465,10 @@ function App() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages]);
 
+  useEffect(() => () => {
+    activeChatControllerRef.current?.abort();
+  }, []);
+
   useEffect(() => {
     function handleKeyboardShortcuts(event) {
       const modifierPressed = event.ctrlKey || event.metaKey;
@@ -916,7 +920,11 @@ function App() {
             </button>
 
             <div className="sidebar-tools">
-              <button className="sidebar-tool" onClick={() => setShowSearch((value) => !value)}>
+              <button
+                className="sidebar-tool"
+                onClick={() => setShowSearch((value) => !value)}
+                title="Search conversations (Ctrl+Shift+S)"
+              >
                 <Search size={15} /> Search conversations
               </button>
               {showSearch && (
@@ -1193,7 +1201,12 @@ function App() {
                 </div>
               </div>
               <div className="composer-right">
-                <span className="composer-hint">{chatBusy ? "GENERATING" : "ENTER TO SEND"}</span>
+                <span
+                  className="composer-hint"
+                  title="Enter sends a message · Shift+Enter adds a new line · Ctrl+Enter also sends"
+                >
+                  {chatBusy ? "GENERATING" : "ENTER TO SEND"}
+                </span>
                 {chatBusy ? (
                   <button
                     type="button"
