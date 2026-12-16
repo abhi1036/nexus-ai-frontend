@@ -1566,3 +1566,136 @@ h1 span {
     font-size: 13.5px;
   }
 }
+
+
+/* Phase 2 chat interaction controls. */
+.history-action-button,
+.history-delete-button {
+  width: 26px;
+  height: 28px;
+  flex: 0 0 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #82778f;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity .18s ease, background .18s ease, color .18s ease;
+}
+.history-item-row:hover .history-action-button,
+.history-item-row:hover .history-delete-button,
+.history-action-button:focus-visible,
+.history-delete-button:focus-visible {
+  opacity: 1;
+}
+.history-action-button:hover:not(:disabled) {
+  background: rgba(146, 100, 190, .16);
+  color: #d8b9f4;
+}
+.history-delete-button:hover:not(:disabled) {
+  background: rgba(170, 83, 111, .16);
+  color: #e5a6b4;
+}
+.history-action-button:disabled,
+.history-delete-button:disabled {
+  opacity: .45;
+  cursor: wait;
+}
+
+.message-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 8px;
+}
+.message-copy-button,
+.code-copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid rgba(190, 163, 232, .12);
+  border-radius: 7px;
+  background: rgba(12, 10, 17, .48);
+  color: #a99bb7;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+.message-copy-button:hover,
+.code-copy-button:hover {
+  border-color: rgba(190, 150, 235, .35);
+  background: rgba(128, 83, 171, .16);
+  color: #ead8ff;
+}
+.message-copy-button svg,
+.code-copy-button svg {
+  flex: 0 0 auto;
+}
+.markdown-code-wrapper {
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+}
+.markdown-code-wrapper .markdown-code-block {
+  padding-right: 88px;
+}
+.code-copy-button {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  right: 8px;
+  min-height: 25px;
+  font-size: 10px;
+  background: rgba(25, 19, 34, .92);
+}
+.message-stopped-label {
+  margin-top: 9px;
+  color: #c3a7d9;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+.stop-button {
+  background: linear-gradient(145deg, #a35d7a, #67354f);
+  box-shadow: 0 3px 13px rgba(163, 93, 122, .2);
+}
+.stop-button:hover:not(:disabled) {
+  background: linear-gradient(145deg, #bb6b8c, #7d3e5d);
+}
+.new-chat-button kbd {
+  min-width: 48px;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (hover: none) {
+  .history-action-button,
+  .history-delete-button {
+    opacity: .78;
+  }
+}
+@media (max-width: 760px) {
+  .message-copy-button {
+    min-height: 32px;
+    font-size: 11px;
+  }
+  .code-copy-button {
+    min-height: 28px;
+    font-size: 10.5px;
+  }
+  .history-action-button,
+  .history-delete-button {
+    width: 30px;
+    flex-basis: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .history-action-button,
+  .history-delete-button,
+  .message-copy-button,
+  .code-copy-button {
+    transition: none;
+  }
+}
