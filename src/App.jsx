@@ -20,18 +20,15 @@ import {
   SquarePen,
   Zap,
 } from "lucide-react";
-import { checkApiHealth } from "./api/client.js";
+import { checkApiHealth, fetchModels } from "./api/client.js";
 import "./App.css";
 
-const models = [
-  { id: "auto", name: "Auto", detail: "Intelligent model routing", tag: "RECOMMENDED" },
-  { id: "lightning", name: "Nemotron Lightning", detail: "Fast · General purpose", tag: "FAST" },
-  { id: "ultra", name: "Nemotron Ultra", detail: "Deep reasoning", tag: "REASONING" },
-  { id: "bolt", name: "Nemotron Bolt", detail: "Efficient · Lightweight", tag: "EFFICIENT" },
-  { id: "minimax", name: "MiniMax", detail: "Versatile responses", tag: "ALTERNATE" },
-  { id: "nano_omni", name: "Nemotron Nano Omni", detail: "Vision capable", tag: "VISION" },
-  { id: "super_vl", name: "Nemotron Super VL", detail: "Visual intelligence", tag: "VISION" },
-];
+const autoModel = {
+  id: "auto",
+  name: "Auto",
+  detail: "Intelligent model routing",
+  tag: "RECOMMENDED",
+};
 
 const starterChats = [
   "Design a scalable API architecture",
@@ -58,6 +55,9 @@ function App() {
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const [apiStatus, setApiStatus] = useState("checking");
+  const [availableModels, setAvailableModels] = useState([]);
+  const [modelsLoading, setModelsLoading] = useState(true);
+  const [modelsError, setModelsError] = useState("");
 
   useEffect(() => {
     let isMounted = true;
@@ -75,7 +75,47 @@ function App() {
     };
   }, []);
 
-  const selectedModel = models.find((model) => model.id === activeModel) ?? models[0];
+  useEffect(() => {
+    let isMounted = true;
+
+    fetchModels()
+      .then((data) => {
+        if (!isMounted) return;
+
+        const enabledModels = Array.isArray(data?.models)
+          ? data.models.filter((model) => model.enabled)
+          : [];
+
+        setAvailableModels(enabledModels);
+        setModelsError("");
+      })
+      .catch(() => {
+        if (isMounted) {
+          setModelsError("Could not load models. Check the backend connection.");
+        }
+      })
+      .finally(() => {
+        if (isMounted) setModelsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const models = useMemo(
+    () => [
+      autoModel,
+      ...availableModels.map((model) => ({
+        ...model,
+        detail: `${model.provider} · ${(model.capabilities ?? []).slice(0, 2).join(" · ")}`,
+        tag: (model.primary_use ?? "available").replaceAll("_", " ").toUpperCase(),
+      })),
+    ],
+    [availableModels],
+  );
+
+  const selectedModel = models.find((model) => model.id === activeModel) ?? autoModel;
   const filteredChats = useMemo(
     () => starterChats.filter((chat) => chat.toLowerCase().includes(search.toLowerCase())),
     [search],
@@ -208,7 +248,9 @@ function App() {
                 </div>
                 <div className="workspace-card-caption">
                   {apiStatus === "online"
-                    ? "Connected at 127.0.0.1:8000."
+                    ? modelsLoading
+                      ? "Connected. Loading available models..."
+                      : `Connected · ${availableModels.length} models available.`
                     : apiStatus === "offline"
                       ? "Check the API terminal and CORS settings."
                       : "Checking the local API..."}
@@ -330,6 +372,12 @@ function App() {
                   {modelOpen && (
                     <div className="model-menu">
                       <div className="model-menu-heading">CHOOSE YOUR MODEL</div>
+                      {modelsLoading && (
+                        <div className="model-menu-message">Loading available models...</div>
+                      )}
+                      {modelsError && (
+                        <div className="model-menu-message model-menu-error">{modelsError}</div>
+                      )}
                       {models.map((model) => (
                         <button
                           type="button"
