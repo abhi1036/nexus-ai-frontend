@@ -561,3 +561,37 @@ h1 span {
     font-size: 9px;
   }
 }
+
+
+/* Live API connection status shown in the workspace card. */
+.api-status-checking {
+  color: #bba5dc;
+}
+.api-status-checking i {
+  background: #b58ae7;
+  box-shadow: 0 0 8px rgba(181, 138, 231, .75);
+  animation: api-status-pulse 1.4s ease-in-out infinite;
+}
+.api-status-online {
+  color: #9ed8b2;
+}
+.api-status-online i {
+  background: #79d59a;
+  box-shadow: 0 0 8px rgba(121, 213, 154, .65);
+}
+.api-status-offline {
+  color: #e2a0a8;
+}
+.api-status-offline i {
+  background: #e17e8b;
+  box-shadow: 0 0 8px rgba(225, 126, 139, .55);
+}
+@keyframes api-status-pulse {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .api-status-checking i {
+    animation: none;
+  }
+}
