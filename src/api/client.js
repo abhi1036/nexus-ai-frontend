@@ -122,3 +122,124 @@ export async function sendChat(payload) {
   const { data } = await apiClient.post("/api/chat", payload);
   return data;
 }
+
+
+export async function streamChat(payload, handlers = {}) {
+  const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+
+  if (!token) {
+    throw new Error("Sign in to Nexus AI before sending a message.");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "text/event-stream",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+    signal: handlers.signal,
+  });
+
+  if (!response.ok) {
+    let message = `Chat request failed with status ${response.status}.`;
+
+    try {
+      const errorData = await response.json();
+      const detail = errorData?.detail;
+      if (Array.isArray(detail)) {
+        message = detail.map((item) => item.msg).filter(Boolean).join(" ");
+      } else if (typeof detail === "string") {
+        message = detail;
+      } else if (typeof errorData?.message === "string") {
+        message = errorData.message;
+      }
+    } catch {
+      // Keep the HTTP status message when the response is not JSON.
+    }
+
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
+  }
+
+  if (!response.body) {
+    throw new Error("The server did not provide a streaming response.");
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalMetrics = null;
+  let streamError = null;
+  let finished = false;
+
+  function processEventBlock(block) {
+    const dataLines = block
+      .split(/\\r?\\n/)
+      .filter((line) => line.startsWith("data:"))
+      .map((line) => line.slice(5).trimStart());
+
+    if (dataLines.length === 0) return;
+
+    const data = dataLines.join("\\n");
+    if (data === "[DONE]") {
+      finished = true;
+      return;
+    }
+
+    let event;
+    try {
+      event = JSON.parse(data);
+    } catch {
+      return;
+    }
+
+    if (event.type === "content" && typeof event.content === "string") {
+      handlers.onContent?.(event.content, event);
+    } else if (event.type === "metrics") {
+      finalMetrics = event;
+      handlers.onMetrics?.(event);
+    } else if (event.type === "error") {
+      streamError = new Error(
+        event.message || event.error || "The model could not complete this response.",
+      );
+      handlers.onError?.(streamError, event);
+    } else {
+      handlers.onEvent?.(event);
+    }
+  }
+
+  try {
+    while (!finished) {
+      const { value, done } = await reader.read();
+
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      let boundary = buffer.indexOf("\\n\\n");
+
+      while (boundary !== -1) {
+        const block = buffer.slice(0, boundary).replace(/\\r$/, "");
+        buffer = buffer.slice(boundary + 2);
+        processEventBlock(block);
+        boundary = buffer.indexOf("\\n\\n");
+
+        if (finished) break;
+      }
+    }
+
+    buffer += decoder.decode();
+
+    if (!finished && buffer.trim()) {
+      processEventBlock(buffer);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  if (streamError) throw streamError;
+
+  return { metrics: finalMetrics };
+}
