@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowUp,
@@ -20,6 +20,7 @@ import {
   SquarePen,
   Zap,
 } from "lucide-react";
+import { checkApiHealth } from "./api/client.js";
 import "./App.css";
 
 const models = [
@@ -56,6 +57,23 @@ function App() {
   const [activeChat, setActiveChat] = useState("new");
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
+  const [apiStatus, setApiStatus] = useState("checking");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    checkApiHealth()
+      .then(() => {
+        if (isMounted) setApiStatus("online");
+      })
+      .catch(() => {
+        if (isMounted) setApiStatus("offline");
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const selectedModel = models.find((model) => model.id === activeModel) ?? models[0];
   const filteredChats = useMemo(
@@ -178,11 +196,23 @@ function App() {
             <div className="sidebar-bottom">
               <div className="workspace-card">
                 <div className="workspace-card-top">
-                  <span>DEVELOPMENT PREVIEW</span>
-                  <span className="preview-indicator"><i /> LOCAL</span>
+                  <span>BACKEND CONNECTION</span>
+                  <span className={`preview-indicator api-status-${apiStatus}`}>
+                    <i />
+                    {apiStatus === "online" ? "API ONLINE" : apiStatus === "offline" ? "OFFLINE" : "CHECKING"}
+                  </span>
                 </div>
-                <div className="workspace-card-title"><Activity size={15} /> Interface is ready</div>
-                <div className="workspace-card-caption">Backend connection comes next.</div>
+                <div className="workspace-card-title">
+                  <Activity size={15} />
+                  {apiStatus === "online" ? "FastAPI is connected" : apiStatus === "offline" ? "Backend unreachable" : "Checking backend..."}
+                </div>
+                <div className="workspace-card-caption">
+                  {apiStatus === "online"
+                    ? "Connected at 127.0.0.1:8000."
+                    : apiStatus === "offline"
+                      ? "Check the API terminal and CORS settings."
+                      : "Checking the local API..."}
+                </div>
               </div>
               <button className="profile-row">
                 <div className="avatar">N</div>
