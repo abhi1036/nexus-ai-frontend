@@ -595,3 +595,15 @@ h1 span {
     animation: none;
   }
 }
+
+
+/* Model registry loading and error messages. */
+.model-menu-message {
+  padding: 9px 10px;
+  color: #9b91a8;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.model-menu-error {
+  color: #e2a0a8;
+}
