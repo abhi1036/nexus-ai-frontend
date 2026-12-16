@@ -72,39 +72,44 @@ function App() {
   const [availableModels, setAvailableModels] = useState([]);
   const [modelsLoading, setModelsLoading] = useState(true);
   const [modelsError, setModelsError] = useState("");
-  const [authOpen, setAuthOpen] = useState(false);
-  const [authMode, setAuthMode] = useState("login");
-  const [authEmail, setAuthEmail] = useState("");
+  const [isVerificationRoute] = useState(
+    () => window.location.pathname === "/verify-email",
+  );
+  const [authOpen, setAuthOpen] = useState(
+    () => window.location.pathname === "/verify-email",
+  );
+  const [authMode, setAuthMode] = useState(() => {
+    if (window.location.pathname !== "/verify-email") return "login";
+    return new URL(window.location.href).searchParams.has("token")
+      ? "verifying"
+      : "verify";
+  });
+  const [authEmail, setAuthEmail] = useState(
+    () => sessionStorage.getItem("nexus_pending_verification_email") || "",
+  );
   const [authPassword, setAuthPassword] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
-  const [authError, setAuthError] = useState("");
+  const [authError, setAuthError] = useState(() => (
+    window.location.pathname === "/verify-email" &&
+    !new URL(window.location.href).searchParams.has("token")
+      ? "This verification link is missing its token. Request a new verification email."
+      : ""
+  ));
   const [authNotice, setAuthNotice] = useState("");
   const [resendBusy, setResendBusy] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
-    if (window.location.pathname !== "/verify-email") return undefined;
-    if (verificationStartedRef.current) return undefined;
+    if (!isVerificationRoute || verificationStartedRef.current) return undefined;
 
     const verificationUrl = new URL(window.location.href);
     const verificationToken = verificationUrl.searchParams.get("token");
-    const pendingEmail = sessionStorage.getItem("nexus_pending_verification_email") || "";
 
-    setAuthOpen(true);
-    setAuthEmail(pendingEmail);
-
-    if (!verificationToken) {
-      setAuthMode("verify");
-      setAuthError("This verification link is missing its token. Request a new verification email.");
-      return undefined;
-    }
+    // A missing token is already reflected in the initial verification screen state.
+    if (!verificationToken) return undefined;
 
     // Prevent duplicate one-time token requests when React Strict Mode replays effects.
     verificationStartedRef.current = true;
-
-    setAuthMode("verifying");
-    setAuthError("");
-    setAuthNotice("");
 
     // Remove the one-time token from the visible address bar and browser history.
     window.history.replaceState({}, document.title, "/verify-email");
@@ -129,7 +134,7 @@ function App() {
       });
 
     return undefined;
-  }, []);
+  }, [isVerificationRoute]);
 
   useEffect(() => {
     if (!hasAccessToken()) return undefined;
