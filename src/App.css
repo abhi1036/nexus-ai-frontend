@@ -1188,3 +1188,92 @@ h1 span {
   color: #ead8ff;
   text-decoration-color: currentColor;
 }
+
+
+/* Readability pass: larger conversation typography. */
+.message-bubble {
+  font-size: 15.5px;
+  line-height: 1.85;
+  padding: 16px 19px;
+}
+.markdown-paragraph {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 15px;
+}
+.markdown-heading {
+  margin-top: 25px;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+.markdown-content h2 {
+  font-size: 20px;
+}
+.markdown-content h3 {
+  font-size: 18px;
+}
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  font-size: 16px;
+}
+.markdown-list {
+  font-size: 15.5px;
+  line-height: 1.85;
+  padding-left: 26px;
+  margin-top: 10px;
+  margin-bottom: 18px;
+}
+.markdown-list li {
+  margin: 6px 0;
+  padding-left: 5px;
+}
+.markdown-inline-code {
+  padding: 3px 6px;
+  font-size: .95em;
+}
+.markdown-code-block {
+  padding: 38px 17px 17px;
+}
+.markdown-code-block code {
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.markdown-code-language {
+  font-size: 9px;
+}
+.markdown-quote {
+  font-size: 15.5px;
+  line-height: 1.8;
+  padding-left: 16px;
+}
+.message-meta {
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.chat-inline-error {
+  font-size: 13px;
+  line-height: 1.7;
+}
+@media (max-width: 760px) {
+  .message-bubble,
+  .markdown-paragraph,
+  .markdown-list,
+  .markdown-quote {
+    font-size: 14.5px;
+  }
+  .markdown-content h2 {
+    font-size: 19px;
+  }
+  .markdown-content h3 {
+    font-size: 17px;
+  }
+  .markdown-content h4,
+  .markdown-content h5,
+  .markdown-content h6 {
+    font-size: 15px;
+  }
+  .markdown-code-block code {
+    font-size: 12px;
+  }
+}
