@@ -84,6 +84,7 @@ function App() {
 
   useEffect(() => {
     if (window.location.pathname !== "/verify-email") return undefined;
+    if (verificationStartedRef.current) return undefined;
 
     const verificationUrl = new URL(window.location.href);
     const verificationToken = verificationUrl.searchParams.get("token");
@@ -98,7 +99,7 @@ function App() {
       return undefined;
     }
 
-    if (verificationStartedRef.current) return undefined;
+    // Prevent duplicate one-time token requests when React Strict Mode replays effects.
     verificationStartedRef.current = true;
 
     setAuthMode("verifying");
@@ -108,11 +109,8 @@ function App() {
     // Remove the one-time token from the visible address bar and browser history.
     window.history.replaceState({}, document.title, "/verify-email");
 
-    let isMounted = true;
-
     verifyEmail(verificationToken)
       .then((result) => {
-        if (!isMounted) return;
         sessionStorage.removeItem("nexus_pending_verification_email");
         setAuthMode("verified");
         setAuthNotice(
@@ -120,7 +118,6 @@ function App() {
         );
       })
       .catch((error) => {
-        if (!isMounted) return;
         const detail = error?.response?.data?.detail;
         const message = Array.isArray(detail)
           ? detail.map((item) => item.msg).filter(Boolean).join(" ")
@@ -131,9 +128,7 @@ function App() {
         setAuthError(message);
       });
 
-    return () => {
-      isMounted = false;
-    };
+    return undefined;
   }, []);
 
   useEffect(() => {
