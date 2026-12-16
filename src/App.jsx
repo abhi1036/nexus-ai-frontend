@@ -64,35 +64,31 @@ function App() {
   );
 
   function handleAmbientPointerMove(event) {
-    if (!ambientRef.current) return;
+    if (!ambientRef.current || event.pointerType === "touch") return;
 
     const bounds = event.currentTarget.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
 
     const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
     const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
-    const offsetX = (x - 0.5) * 110;
-    const offsetY = (y - 0.5) * 90;
+
+    // Move the existing colour fields themselves; do not create a cursor glow.
+    const offsetX = (x - 0.5) * 260;
+    const offsetY = (y - 0.5) * 200;
     const layer = ambientRef.current;
 
-    // A direct cursor-following light makes the interaction visible;
-    // the three slower layers add depth behind it.
-    layer.style.setProperty("--cursor-x", `${x * 100}%`);
-    layer.style.setProperty("--cursor-y", `${y * 100}%`);
-    layer.style.setProperty("--cursor-light-opacity", "1");
-    layer.style.setProperty("--mouse-x-primary", `${offsetX * 0.55}px`);
-    layer.style.setProperty("--mouse-y-primary", `${offsetY * 0.55}px`);
-    layer.style.setProperty("--mouse-x-secondary", `${offsetX * -0.8}px`);
-    layer.style.setProperty("--mouse-y-secondary", `${offsetY * -0.8}px`);
-    layer.style.setProperty("--mouse-x-tertiary", `${offsetX * 0.35}px`);
-    layer.style.setProperty("--mouse-y-tertiary", `${offsetY * -0.4}px`);
+    layer.style.setProperty("--mouse-x-primary", `${offsetX * 0.72}px`);
+    layer.style.setProperty("--mouse-y-primary", `${offsetY * 0.72}px`);
+    layer.style.setProperty("--mouse-x-secondary", `${offsetX * -0.95}px`);
+    layer.style.setProperty("--mouse-y-secondary", `${offsetY * -0.9}px`);
+    layer.style.setProperty("--mouse-x-tertiary", `${offsetX * 0.48}px`);
+    layer.style.setProperty("--mouse-y-tertiary", `${offsetY * -0.58}px`);
   }
 
   function resetAmbientPointer() {
     if (!ambientRef.current) return;
     const layer = ambientRef.current;
 
-    layer.style.setProperty("--cursor-light-opacity", "0");
     [
       "--mouse-x-primary", "--mouse-y-primary",
       "--mouse-x-secondary", "--mouse-y-secondary",
