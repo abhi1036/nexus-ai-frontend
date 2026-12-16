@@ -90,8 +90,8 @@ button { color: inherit; }
 .profile-copy span { font-size: 9px; color: #82798e; }
 .profile-more { color: #756d80; }
 .expand-sidebar { margin: 0 auto; }
-.main-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; z-index: 1; }
-.topbar { height: 67px; min-height: 67px; border-bottom: 1px solid rgba(190,163,232,.09); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: rgba(10,8,15,.45); }
+.main-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; z-index: 1; isolation: isolate; background: #09080e; }
+.topbar { position: relative; z-index: 1; height: 67px; min-height: 67px; border-bottom: 1px solid rgba(190,163,232,.09); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: rgba(10,8,15,.45); }
 .topbar-left, .topbar-right, .breadcrumb { display: flex; align-items: center; gap: 12px; }
 .breadcrumb { font-size: 11px; color: #766e82; gap: 9px; }
 .breadcrumb strong { font-weight: 600; color: #c9c0d4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
@@ -99,7 +99,7 @@ button { color: inherit; }
 .secure-label { display: flex; align-items: center; gap: 7px; color: #8c8299; font: 9px 'DM Mono',monospace; letter-spacing: .8px; }
 .secure-label svg { color: #9b7bc2; }
 .settings-button { border: 1px solid rgba(190,163,232,.12); }
-.content-area { flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; padding: 28px 26px 10px; }
+.content-area { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; padding: 28px 26px 10px; }
 .welcome-screen { width: min(710px,100%); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 15px; }
 .welcome-orb { width: 112px; height: 112px; position: relative; display: grid; place-items: center; margin-bottom: 24px; }
 .orb-core { width: 57px; height: 57px; border-radius: 19px; display: grid; place-items: center; color: #e3caff; background: radial-gradient(circle at 35% 25%,#6e4a9d,#281a3d 68%,#17101f); border: 1px solid rgba(202,166,245,.38); box-shadow: 0 0 45px rgba(145,89,206,.25),inset 0 1px rgba(255,255,255,.15); z-index: 2; }
@@ -123,7 +123,7 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
 .suggestion-text strong { font-size: 10px; font-weight: 700; color: #e8e0ef; }
 .suggestion-text small { font-size: 9px; color: #847b90; }
 .suggestion-arrow { color: #776b85; transform: rotate(45deg); }
-.composer-area { width: min(790px,calc(100% - 52px)); margin: 0 auto; padding: 10px 0 17px; }
+.composer-area { position: relative; z-index: 1; width: min(790px,calc(100% - 52px)); margin: 0 auto; padding: 10px 0 17px; }
 .composer { border: 1px solid rgba(180,143,221,.24); border-radius: 15px; background: linear-gradient(145deg,rgba(28,23,37,.98),rgba(17,14,23,.98)); padding: 14px 14px 10px; box-shadow: 0 12px 55px rgba(0,0,0,.28),0 0 25px rgba(112,68,158,.07); transition: border-color .2s; }
 .composer:focus-within { border-color: rgba(180,137,229,.55); box-shadow: 0 12px 55px rgba(0,0,0,.28),0 0 24px rgba(132,83,186,.12); }
 .composer textarea { width: 100%; min-height: 35px; max-height: 150px; resize: vertical; border: 0; outline: 0; background: transparent; color: #f1eaf8; font-size: 12px; line-height: 1.6; padding: 2px 3px 8px; }
@@ -190,82 +190,79 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
   .disclaimer { font-size: 8px; }
 }
 
-/* Ambient aurora: slowly moving violet and plum colour fields. */
+/* Visible but restrained aurora lighting, layered behind all interface content. */
 .ambient-backdrop {
   position: absolute;
   inset: 0;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  z-index: 0;
-  contain: strict;
   background:
-    radial-gradient(ellipse at 50% 48%, rgba(91, 59, 126, 0.10), transparent 62%),
-    linear-gradient(115deg, #09080e 0%, #0d0a12 48%, #0a0810 100%);
+    radial-gradient(ellipse at 58% 42%, rgba(87, 54, 126, 0.12), transparent 62%),
+    linear-gradient(125deg, #09080e 0%, #100b18 52%, #09080e 100%);
 }
 
 .ambient-glow {
   position: absolute;
   display: block;
-  border-radius: 46%;
+  border-radius: 50%;
+  filter: blur(48px);
   mix-blend-mode: screen;
   will-change: transform, opacity;
-  filter: blur(76px);
 }
 
 .ambient-glow-primary {
-  width: min(76vw, 1040px);
-  height: min(58vh, 660px);
-  top: -20%;
-  left: 20%;
-  opacity: 0.78;
+  width: min(88vw, 1120px);
+  height: min(76vh, 760px);
+  top: -29%;
+  left: 8%;
+  opacity: 0.94;
   background:
-    radial-gradient(ellipse at 35% 42%, rgba(129, 78, 183, 0.30) 0%, transparent 58%),
-    radial-gradient(ellipse at 68% 54%, rgba(81, 49, 132, 0.24) 0%, transparent 66%),
-    radial-gradient(ellipse at 52% 40%, rgba(153, 111, 190, 0.13) 0%, transparent 72%);
-  animation: nexus-aurora-one 30s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+    radial-gradient(ellipse at 34% 48%, rgba(151, 91, 211, 0.43) 0%, rgba(112, 66, 166, 0.25) 34%, transparent 70%),
+    radial-gradient(ellipse at 70% 52%, rgba(91, 58, 153, 0.30) 0%, transparent 68%);
+  animation: nexus-aurora-one 19s ease-in-out infinite alternate;
 }
 
 .ambient-glow-secondary {
-  width: min(64vw, 820px);
-  height: min(66vh, 740px);
-  right: -20%;
-  bottom: -32%;
-  opacity: 0.72;
+  width: min(74vw, 940px);
+  height: min(72vh, 760px);
+  right: -25%;
+  bottom: -34%;
+  opacity: 0.86;
   background:
-    radial-gradient(ellipse at 42% 40%, rgba(104, 64, 157, 0.26) 0%, transparent 61%),
-    radial-gradient(ellipse at 64% 56%, rgba(65, 42, 104, 0.23) 0%, transparent 68%),
-    radial-gradient(ellipse at 36% 70%, rgba(141, 91, 169, 0.12) 0%, transparent 70%);
-  animation: nexus-aurora-two 38s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+    radial-gradient(ellipse at 40% 42%, rgba(113, 68, 177, 0.38) 0%, rgba(82, 47, 132, 0.22) 42%, transparent 72%),
+    radial-gradient(ellipse at 72% 64%, rgba(151, 88, 171, 0.20) 0%, transparent 68%);
+  animation: nexus-aurora-two 25s ease-in-out infinite alternate;
 }
 
 .ambient-glow-tertiary {
-  width: min(54vw, 720px);
-  height: min(48vh, 540px);
-  left: -23%;
-  bottom: -24%;
-  opacity: 0.54;
+  width: min(68vw, 820px);
+  height: min(62vh, 650px);
+  left: -28%;
+  bottom: -30%;
+  opacity: 0.74;
   background:
-    radial-gradient(ellipse at 55% 42%, rgba(83, 55, 132, 0.28) 0%, transparent 61%),
-    radial-gradient(ellipse at 36% 60%, rgba(125, 77, 157, 0.16) 0%, transparent 69%);
-  animation: nexus-aurora-three 44s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+    radial-gradient(ellipse at 56% 42%, rgba(91, 63, 162, 0.36) 0%, rgba(76, 49, 128, 0.20) 40%, transparent 72%),
+    radial-gradient(ellipse at 32% 62%, rgba(140, 82, 179, 0.19) 0%, transparent 68%);
+  animation: nexus-aurora-three 31s ease-in-out infinite alternate;
 }
 
 @keyframes nexus-aurora-one {
-  0% { transform: translate3d(-5%, -3%, 0) rotate(-8deg) scale(.94); }
-  48% { transform: translate3d(3%, 4%, 0) rotate(3deg) scale(1.06); }
-  100% { transform: translate3d(8%, -1%, 0) rotate(10deg) scale(1.02); }
+  0% { transform: translate3d(-8%, -4%, 0) rotate(-9deg) scale(.92); }
+  50% { transform: translate3d(3%, 5%, 0) rotate(3deg) scale(1.06); }
+  100% { transform: translate3d(10%, -2%, 0) rotate(10deg) scale(1.02); }
 }
 
 @keyframes nexus-aurora-two {
-  0% { transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.02); }
-  55% { transform: translate3d(-5%, -5%, 0) rotate(-3deg) scale(.94); }
-  100% { transform: translate3d(-9%, 2%, 0) rotate(-10deg) scale(1.08); }
+  0% { transform: translate3d(6%, 4%, 0) rotate(9deg) scale(1.04); }
+  50% { transform: translate3d(-5%, -5%, 0) rotate(-3deg) scale(.94); }
+  100% { transform: translate3d(-11%, 3%, 0) rotate(-10deg) scale(1.08); }
 }
 
 @keyframes nexus-aurora-three {
-  0% { transform: translate3d(-2%, 5%, 0) scale(.92); }
-  50% { transform: translate3d(6%, -4%, 0) scale(1.08); }
-  100% { transform: translate3d(2%, -7%, 0) scale(.98); }
+  0% { transform: translate3d(-5%, 5%, 0) scale(.93); }
+  50% { transform: translate3d(7%, -4%, 0) scale(1.09); }
+  100% { transform: translate3d(2%, -8%, 0) scale(.98); }
 }
 
 @media (prefers-reduced-motion: reduce) {
