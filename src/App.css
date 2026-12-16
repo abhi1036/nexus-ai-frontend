@@ -12,6 +12,8 @@
 button, textarea, input { font: inherit; }
 button { color: inherit; }
 .app-shell {
+  position: relative;
+  isolation: isolate;
   height: 100vh;
   min-height: 620px;
   display: flex;
@@ -88,7 +90,7 @@ button { color: inherit; }
 .profile-copy span { font-size: 9px; color: #82798e; }
 .profile-more { color: #756d80; }
 .expand-sidebar { margin: 0 auto; }
-.main-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+.main-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; z-index: 1; }
 .topbar { height: 67px; min-height: 67px; border-bottom: 1px solid rgba(190,163,232,.09); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; background: rgba(10,8,15,.45); }
 .topbar-left, .topbar-right, .breadcrumb { display: flex; align-items: center; gap: 12px; }
 .breadcrumb { font-size: 11px; color: #766e82; gap: 9px; }
@@ -186,4 +188,52 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
   .welcome-description br { display: none; }
   .model-menu { width: min(285px,calc(100vw - 45px)); }
   .disclaimer { font-size: 8px; }
+}
+
+
+/* Slow, low-contrast ambient lighting: decorative only, never competes with content. */
+.app-shell::before,
+.app-shell::after {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.app-shell::before {
+  background:
+    radial-gradient(ellipse 42% 34% at 68% 34%, rgba(112, 75, 164, 0.16), transparent 72%),
+    radial-gradient(ellipse 28% 40% at 88% 76%, rgba(76, 48, 113, 0.10), transparent 74%);
+  filter: blur(52px);
+  animation: nexus-ambient-drift 42s ease-in-out infinite alternate;
+}
+
+.app-shell::after {
+  background:
+    radial-gradient(ellipse 34% 30% at 32% 82%, rgba(91, 62, 132, 0.09), transparent 72%),
+    radial-gradient(ellipse 24% 28% at 52% 14%, rgba(115, 83, 156, 0.07), transparent 76%);
+  filter: blur(64px);
+  opacity: 0.8;
+  animation: nexus-ambient-breathe 34s ease-in-out infinite alternate;
+}
+
+@keyframes nexus-ambient-drift {
+  from { transform: translate3d(-1.2%, -0.6%, 0) scale(1); }
+  to { transform: translate3d(1.4%, 0.9%, 0) scale(1.045); }
+}
+
+@keyframes nexus-ambient-breathe {
+  from { transform: translate3d(0.6%, 0.8%, 0) scale(1); opacity: 0.55; }
+  to { transform: translate3d(-0.8%, -0.6%, 0) scale(1.035); opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell::before,
+  .app-shell::after {
+    animation: none;
+    transform: none;
+  }
 }
