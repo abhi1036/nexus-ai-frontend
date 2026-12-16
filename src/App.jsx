@@ -1101,7 +1101,7 @@ function App() {
                       )
                       : message.content || (message.streaming ? "Thinking..." : "")}
                     {message.streaming && <span className="message-stream-cursor" />}
-                    {message.role === "assistant" && !message.streaming && message.content && !message.stopped && (
+                    {message.role === "assistant" && !message.streaming && message.content && (
                       <div className="message-actions">
                         <button
                           type="button"
