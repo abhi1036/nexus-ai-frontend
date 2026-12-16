@@ -1277,3 +1277,292 @@ h1 span {
     font-size: 12px;
   }
 }
+
+
+/* Global readability pass across Nexus AI interface. */
+/* Sidebar and navigation */
+.brand-copy small,
+.history-heading,
+.history-label,
+.workspace-card-top,
+.model-menu-heading {
+  font-size: 10.5px;
+  letter-spacing: 1.05px;
+}
+.icon-button {
+  width: 36px;
+  height: 36px;
+}
+.new-chat-button {
+  min-height: 46px;
+  height: auto;
+  font-size: 13.5px;
+}
+.new-chat-button kbd {
+  font-size: 11px;
+}
+.sidebar-tool {
+  min-height: 36px;
+  font-size: 13px;
+}
+.search-input {
+  min-height: 40px;
+  font-size: 13px;
+}
+.history-label {
+  font-size: 10.5px;
+}
+.history-item {
+  min-height: 42px;
+  height: auto;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.history-item-row .history-item {
+  min-height: 42px;
+}
+.empty-search {
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.workspace-card {
+  padding: 13px 12px;
+}
+.workspace-card-top {
+  font-size: 10px;
+}
+.workspace-card-title {
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.workspace-card-caption {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+.profile-copy strong {
+  font-size: 11.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.profile-copy span {
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+/* Top bar and welcome screen */
+.breadcrumb {
+  font-size: 13px;
+}
+.secure-label {
+  font-size: 10.5px;
+}
+.eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 1.7px;
+}
+.welcome-description {
+  font-size: 15.5px;
+  line-height: 1.85;
+}
+.suggestion-card {
+  min-height: 66px;
+  padding: 15px;
+}
+.suggestion-text strong {
+  font-size: 12.5px;
+}
+.suggestion-text small {
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.suggestion-icon {
+  width: 36px;
+  height: 36px;
+}
+
+/* Composer and model selector */
+.composer {
+  padding: 16px 16px 12px;
+}
+.composer textarea {
+  min-height: 42px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.composer-icon {
+  width: 34px;
+  height: 34px;
+}
+.model-picker {
+  min-height: 36px;
+  height: auto;
+  padding: 5px 11px;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.model-menu {
+  width: 335px;
+  max-width: min(335px, calc(100vw - 32px));
+  padding: 11px;
+}
+.model-menu-heading {
+  font-size: 10.5px;
+}
+.model-option {
+  min-height: 52px;
+  padding: 10px;
+  gap: 10px;
+}
+.model-option-icon {
+  width: 32px;
+  height: 32px;
+}
+.model-option-copy strong {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.model-option-copy small {
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+.model-tag {
+  font-size: 9px;
+}
+.model-menu-message {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.composer-hint {
+  font-size: 9.5px;
+}
+.send-button {
+  width: 36px;
+  height: 36px;
+}
+.disclaimer {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Authentication and account controls */
+.auth-kicker {
+  font-size: 10.5px;
+}
+.auth-description {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.auth-tab {
+  min-height: 40px;
+  font-size: 12.5px;
+}
+.auth-form label {
+  font-size: 12px;
+}
+.auth-input-wrap {
+  min-height: 48px;
+}
+.auth-input-wrap input {
+  font-size: 14px;
+}
+.auth-submit {
+  min-height: 47px;
+  font-size: 13px;
+}
+.auth-footnote {
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+.auth-notice,
+.auth-error {
+  font-size: 12px;
+  line-height: 1.7;
+}
+.auth-text-button {
+  font-size: 12px;
+}
+.auth-account-card strong {
+  font-size: 12.5px;
+}
+.auth-account-card span {
+  font-size: 11px;
+}
+.auth-close {
+  width: 36px;
+  height: 36px;
+}
+
+/* Keep the interface readable without crowding narrow screens. */
+@media (max-width: 760px) {
+  .brand-copy small,
+  .history-heading,
+  .history-label,
+  .workspace-card-top,
+  .model-menu-heading {
+    font-size: 10px;
+    letter-spacing: .8px;
+  }
+  .new-chat-button {
+    font-size: 13px;
+  }
+  .sidebar-tool,
+  .search-input {
+    font-size: 12.5px;
+  }
+  .history-item,
+  .history-item-row .history-item {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .workspace-card-title {
+    font-size: 12px;
+  }
+  .workspace-card-caption {
+    font-size: 10.5px;
+  }
+  .profile-copy strong {
+    font-size: 11px;
+  }
+  .profile-copy span {
+    font-size: 10px;
+  }
+  .breadcrumb {
+    font-size: 11.5px;
+  }
+  .welcome-description {
+    font-size: 14px;
+  }
+  .suggestion-card {
+    min-height: 64px;
+    padding: 11px;
+  }
+  .suggestion-text strong {
+    font-size: 11.5px;
+  }
+  .suggestion-text small {
+    font-size: 10.5px;
+  }
+  .composer textarea {
+    font-size: 14px;
+  }
+  .model-picker {
+    font-size: 11.5px;
+  }
+  .model-option-copy strong {
+    font-size: 11.5px;
+  }
+  .model-option-copy small {
+    font-size: 10px;
+  }
+  .disclaimer {
+    font-size: 10px;
+  }
+  .auth-description {
+    font-size: 13.5px;
+  }
+}
