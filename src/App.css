@@ -190,50 +190,86 @@ h1 span { background: linear-gradient(100deg,#d7c2f1 5%,#a779d9 55%,#7650a7 100%
   .disclaimer { font-size: 8px; }
 }
 
-
-/* Slow, low-contrast ambient lighting: decorative only, never competes with content. */
-.app-shell::before,
-.app-shell::after {
-  content: "";
+/* Ambient background: low-contrast violet light and slow, sparse particles. */
+.ambient-backdrop {
   position: absolute;
-  inset: -18%;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  contain: strict;
+  background:
+    radial-gradient(ellipse at 52% 46%, rgba(102, 67, 145, 0.075), transparent 58%),
+    linear-gradient(115deg, rgba(12, 10, 17, 0.18), transparent 48%, rgba(21, 13, 31, 0.24));
+}
+
+.ambient-glow {
+  position: absolute;
+  display: block;
   border-radius: 50%;
-  will-change: transform;
+  filter: blur(58px);
+  will-change: transform, opacity;
 }
 
-.app-shell::before {
-  background:
-    radial-gradient(ellipse 42% 34% at 68% 34%, rgba(112, 75, 164, 0.16), transparent 72%),
-    radial-gradient(ellipse 28% 40% at 88% 76%, rgba(76, 48, 113, 0.10), transparent 74%);
-  filter: blur(52px);
-  animation: nexus-ambient-drift 42s ease-in-out infinite alternate;
+.ambient-glow-primary {
+  width: min(54vw, 720px);
+  height: min(54vw, 720px);
+  top: -29%;
+  left: 36%;
+  background: radial-gradient(circle, rgba(132, 88, 185, 0.22) 0%, rgba(91, 57, 132, 0.11) 38%, transparent 72%);
+  animation: nexus-glow-drift 27s ease-in-out infinite alternate;
 }
 
-.app-shell::after {
-  background:
-    radial-gradient(ellipse 34% 30% at 32% 82%, rgba(91, 62, 132, 0.09), transparent 72%),
-    radial-gradient(ellipse 24% 28% at 52% 14%, rgba(115, 83, 156, 0.07), transparent 76%);
-  filter: blur(64px);
-  opacity: 0.8;
-  animation: nexus-ambient-breathe 34s ease-in-out infinite alternate;
+.ambient-glow-secondary {
+  width: min(43vw, 580px);
+  height: min(43vw, 580px);
+  right: -17%;
+  bottom: -33%;
+  background: radial-gradient(circle, rgba(91, 61, 134, 0.19) 0%, rgba(64, 43, 91, 0.09) 43%, transparent 73%);
+  filter: blur(72px);
+  animation: nexus-glow-drift-reverse 34s ease-in-out infinite alternate;
 }
 
-@keyframes nexus-ambient-drift {
-  from { transform: translate3d(-1.2%, -0.6%, 0) scale(1); }
-  to { transform: translate3d(1.4%, 0.9%, 0) scale(1.045); }
+.ambient-particle {
+  position: absolute;
+  display: block;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: rgba(217, 192, 247, 0.8);
+  box-shadow: 0 0 7px 1px rgba(179, 132, 226, 0.34);
+  opacity: 0.34;
+  will-change: transform, opacity;
+  animation: nexus-particle-float 18s ease-in-out infinite;
 }
 
-@keyframes nexus-ambient-breathe {
-  from { transform: translate3d(0.6%, 0.8%, 0) scale(1); opacity: 0.55; }
-  to { transform: translate3d(-0.8%, -0.6%, 0) scale(1.035); opacity: 0.9; }
+.particle-a { left: 34%; top: 27%; animation-delay: -3s; }
+.particle-b { left: 69%; top: 22%; animation-delay: -11s; transform: scale(.8); }
+.particle-c { left: 82%; top: 58%; animation-delay: -7s; }
+.particle-d { left: 48%; top: 76%; animation-delay: -14s; transform: scale(.7); }
+.particle-e { left: 25%; top: 64%; animation-delay: -9s; transform: scale(.65); }
+.particle-f { left: 91%; top: 35%; animation-delay: -5s; transform: scale(.75); }
+
+@keyframes nexus-glow-drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(.94); opacity: .68; }
+  to { transform: translate3d(4%, 5%, 0) scale(1.08); opacity: 1; }
+}
+
+@keyframes nexus-glow-drift-reverse {
+  from { transform: translate3d(3%, 2%, 0) scale(1.04); opacity: .58; }
+  to { transform: translate3d(-4%, -4%, 0) scale(.94); opacity: .92; }
+}
+
+@keyframes nexus-particle-float {
+  0%, 100% { translate: 0 0; opacity: .18; }
+  50% { translate: 12px -22px; opacity: .58; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-shell::before,
-  .app-shell::after {
+  .ambient-glow,
+  .ambient-particle {
     animation: none;
     transform: none;
+    translate: none;
   }
 }
