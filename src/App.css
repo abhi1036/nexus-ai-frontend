@@ -536,3 +536,28 @@ h1 span {
     transition: none;
   }
 }
+
+
+/* Screenshot refinement: cleaner composer and more readable suggestions. */
+.composer textarea {
+  resize: none;
+  field-sizing: content;
+  overflow-y: auto;
+}
+
+.suggestion-text strong {
+  font-size: 11px;
+}
+
+.suggestion-text small {
+  font-size: 10px;
+}
+
+@media (max-width: 760px) {
+  .suggestion-text strong {
+    font-size: 10px;
+  }
+  .suggestion-text small {
+    font-size: 9px;
+  }
+}
