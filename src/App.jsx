@@ -84,11 +84,6 @@ function App() {
 
   return (
     <main className="app-shell">
-      <div className="ambient-backdrop" aria-hidden="true">
-        <span className="ambient-glow ambient-glow-primary" />
-        <span className="ambient-glow ambient-glow-secondary" />
-        <span className="ambient-glow ambient-glow-tertiary" />
-      </div>
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}>
         <div className="brand-row">
           <div className="brand-mark"><span>N</span><i /></div>
@@ -170,6 +165,11 @@ function App() {
       </aside>
 
       <section className="main-panel">
+        <div className="ambient-backdrop" aria-hidden="true">
+          <span className="ambient-glow ambient-glow-primary" />
+          <span className="ambient-glow ambient-glow-secondary" />
+          <span className="ambient-glow ambient-glow-tertiary" />
+        </div>
         <header className="topbar">
           <div className="topbar-left">
             {!sidebarOpen && (
