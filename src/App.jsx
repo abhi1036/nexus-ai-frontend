@@ -18,6 +18,7 @@ import {
   Pencil,
   Square,
   Paperclip,
+  PanelLeft,
   Search,
   Settings2,
   ShieldCheck,
@@ -942,7 +943,7 @@ function App() {
             </div>
           )}
           {sidebarOpen && (
-            <button className="icon-button sidebar-toggle" onClick={() => setSidebarOpen(false)} aria-label="Collapse sidebar">
+            <button className="icon-button sidebar-toggle" onClick={() => setSidebarOpen(false)} aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+Shift+S)">
               <ChevronLeft size={17} />
             </button>
           )}
@@ -958,7 +959,7 @@ function App() {
               <button
                 className="sidebar-tool"
                 onClick={() => setShowSearch((value) => !value)}
-                title="Search conversations (Ctrl+Shift+S)"
+                title="Search conversations (Ctrl+Alt+F)"
               >
                 <Search size={15} /> Search conversations
               </button>
