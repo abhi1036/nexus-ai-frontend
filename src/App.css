@@ -3005,7 +3005,7 @@ button:not(:disabled):active {
   height: 100%;
   min-height: 0;
   padding-bottom: 190px !important;
-  scroll-padding-bottom: 190px;
+  scroll-padding-bottom: 270px;
   overscroll-behavior-y: contain;
 }
 
@@ -3542,7 +3542,7 @@ button:not(:disabled):active {
   width: auto !important;
   height: auto !important;
   min-height: 0 !important;
-  padding: 24px 26px 190px !important;
+  padding: 24px 26px 270px !important;
   overflow-x: hidden;
   overflow-y: auto;
   z-index: 1;
@@ -3558,7 +3558,7 @@ button:not(:disabled):active {
 
 .app-shell > .main-panel > .content-area:has(.welcome-screen) {
   justify-content: center;
-  padding: 18px 26px 190px !important;
+  padding: 18px 26px 270px !important;
 }
 
 .app-shell > .main-panel > .composer-area {
@@ -3587,12 +3587,12 @@ button:not(:disabled):active {
 @media (max-width: 760px) {
   .app-shell > .main-panel > .content-area {
     top: 58px !important;
-    padding: 18px 15px 176px !important;
-    scroll-padding-bottom: 176px;
+    padding: 18px 15px 236px !important;
+    scroll-padding-bottom: 236px;
   }
 
   .app-shell > .main-panel > .content-area:has(.welcome-screen) {
-    padding: 18px 15px 176px !important;
+    padding: 18px 15px 236px !important;
   }
 
   .app-shell > .main-panel > .composer-area {
