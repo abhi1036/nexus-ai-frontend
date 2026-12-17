@@ -2552,3 +2552,37 @@ button:not(:disabled):active {
     scroll-behavior: auto;
   }
 }
+
+
+/* Center the empty-state experience inside the space above the composer. */
+.main-panel > .content-area {
+  align-items: center;
+  scrollbar-gutter: auto;
+}
+
+.main-panel > .content-area:has(.welcome-screen) {
+  overflow-y: auto;
+}
+
+.main-panel > .content-area .welcome-screen {
+  box-sizing: border-box;
+  width: min(710px, 100%);
+  min-height: 100%;
+  flex: 0 0 auto;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+@media (max-height: 760px) {
+  .main-panel > .content-area .welcome-screen {
+    min-height: auto;
+    padding: 24px 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .main-panel > .content-area .welcome-screen {
+    min-height: 100%;
+    padding: 20px 0;
+  }
+}
