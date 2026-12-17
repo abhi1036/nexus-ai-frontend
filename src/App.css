@@ -3098,3 +3098,134 @@ button:not(:disabled):active {
     padding-left: 10px !important;
   }
 }
+
+
+/* Stable workspace layout: header, independently scrolling chat, and composer dock.
+   Keep the composer in normal flex flow so it cannot anchor to the wrong containing block. */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+
+.app-shell > .main-panel {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 0;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-shell > .main-panel > .topbar {
+  position: relative !important;
+  top: auto;
+  right: auto;
+  left: auto;
+  flex: 0 0 67px !important;
+  width: 100%;
+}
+
+.app-shell > .main-panel > .content-area {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex: 1 1 0 !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 24px 26px 28px !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-padding-bottom: 28px;
+}
+
+.app-shell > .main-panel > .content-area .conversation-view {
+  flex: 0 0 auto;
+  width: min(820px, 100%);
+  margin: 0 auto;
+  padding: 24px 12px 36px;
+}
+
+.app-shell > .main-panel > .content-area:has(.welcome-screen) {
+  justify-content: center;
+  padding: 18px 26px !important;
+}
+
+.app-shell > .main-panel > .content-area .welcome-screen {
+  flex: 0 0 auto !important;
+  width: min(710px, 100%);
+  height: auto !important;
+  min-height: 0 !important;
+  margin: auto;
+  padding: 0;
+}
+
+.app-shell > .main-panel > .composer-area {
+  position: relative !important;
+  inset: auto !important;
+  right: auto;
+  bottom: auto !important;
+  left: auto;
+  display: block;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: none;
+  margin: 0;
+  padding: 10px 26px max(14px, env(safe-area-inset-bottom)) !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+  pointer-events: auto;
+}
+
+.app-shell > .main-panel > .composer-area .composer {
+  width: min(820px, 100%);
+  margin: 0 auto;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .28), 0 0 22px rgba(112, 68, 158, .06);
+}
+
+.app-shell > .main-panel > .composer-area .disclaimer {
+  width: min(820px, 100%);
+  margin: 8px auto 0;
+  text-align: center;
+  background: transparent;
+  pointer-events: auto;
+}
+
+@media (max-width: 760px) {
+  .app-shell > .main-panel > .topbar {
+    flex-basis: 58px !important;
+  }
+
+  .app-shell > .main-panel > .content-area {
+    padding: 18px 15px 22px !important;
+  }
+
+  .app-shell > .main-panel > .composer-area {
+    padding: 8px 14px max(10px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .app-shell > .main-panel > .content-area .conversation-view {
+    padding: 20px 2px 28px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-shell > .main-panel > .composer-area {
+    padding-right: 10px !important;
+    padding-left: 10px !important;
+  }
+}
