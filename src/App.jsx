@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   ArrowUp,
@@ -501,7 +501,7 @@ function App() {
 
     window.addEventListener("keydown", handleKeyboardShortcuts);
     return () => window.removeEventListener("keydown", handleKeyboardShortcuts);
-  }, [authOpen, prompt, chatBusy]);
+  }, [authOpen, prompt, chatBusy, startNewChat]);
 
   function handleAmbientPointerMove(event) {
     if (!ambientRef.current || event.pointerType === "touch") return;
@@ -536,7 +536,7 @@ function App() {
     ].forEach((property) => layer.style.setProperty(property, "0px"));
   }
 
-  function startNewChat() {
+  const startNewChat = useCallback(() => {
     if (chatBusy) return;
     setMessages([]);
     setPrompt("");
@@ -544,7 +544,7 @@ function App() {
     setActiveChat("new");
     setChatError("");
     setModelOpen(false);
-  }
+  }, [chatBusy]);
 
   async function openSession(session) {
     if (chatBusy || sessionActionId) return;
