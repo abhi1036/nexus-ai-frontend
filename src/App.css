@@ -2292,3 +2292,123 @@ body::-webkit-scrollbar-thumb:hover,
     transition: none;
   }
 }
+
+
+/* Final interface consistency pass: remove remaining browser-native control feel. */
+:root {
+  color-scheme: dark;
+  accent-color: #ad83df;
+  font-optical-sizing: auto;
+}
+
+button,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgba(190, 151, 235, .9);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(154, 105, 205, .13);
+}
+
+input,
+textarea,
+select {
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+  opacity: 1;
+}
+
+button:disabled,
+input:disabled,
+textarea:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.icon-button,
+.sidebar-tool,
+.history-item,
+.profile-row,
+.composer-icon,
+.model-picker,
+.model-option,
+.auth-tab,
+.auth-text-button,
+.message-copy-button,
+.code-copy-button,
+.confirm-cancel-button,
+.confirm-delete-button,
+.rename-save-button,
+.auth-submit,
+.send-button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.icon-button:focus-visible,
+.sidebar-tool:focus-visible,
+.history-item:focus-visible,
+.profile-row:focus-visible,
+.composer-icon:focus-visible,
+.model-picker:focus-visible,
+.model-option:focus-visible,
+.auth-tab:focus-visible,
+.auth-text-button:focus-visible,
+.message-copy-button:focus-visible,
+.code-copy-button:focus-visible,
+.confirm-cancel-button:focus-visible,
+.confirm-delete-button:focus-visible,
+.rename-save-button:focus-visible,
+.auth-submit:focus-visible,
+.send-button:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .icon-button:hover:not(:disabled),
+  .composer-icon:hover:not(:disabled) {
+    background: rgba(151, 111, 190, .15);
+    color: #eadcff;
+  }
+
+  .sidebar-tool:hover:not(:disabled),
+  .auth-text-button:hover:not(:disabled) {
+    color: #e4d2fa;
+  }
+
+  .history-item:hover:not(:disabled) {
+    background: rgba(142, 99, 190, .14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
