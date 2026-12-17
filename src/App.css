@@ -3613,3 +3613,64 @@ button:not(:disabled):active {
     padding-left: 10px !important;
   }
 }
+
+
+/* Unified scrollbar ownership.
+   Chromium/Safari use WebKit pseudo-elements; Firefox uses standard properties. */
+:root,
+html,
+body,
+#root,
+.app-shell,
+.main-panel,
+.content-area,
+.app-shell > .main-panel > .content-area,
+.markdown-code-block {
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .app-shell > .main-panel > .content-area {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(190, 174, 210, .3) transparent;
+  }
+
+  .markdown-code-block {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(157, 112, 198, .78) rgba(25, 20, 33, .92);
+  }
+}
+
+/* Minimal chat scrollbar, visible beside the floating composer. */
+.app-shell > .main-panel > .content-area::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+  background-color: rgba(190, 174, 210, .28);
+}
+
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(202, 181, 226, .5);
+}
+
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Keep the composer aligned with the scrollbar's 8px gutter. */
+.app-shell > .main-panel > .composer-area {
+  right: 8px !important;
+  width: calc(100% - 8px) !important;
+}
