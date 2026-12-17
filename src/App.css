@@ -2412,3 +2412,143 @@ button:not(:disabled):active {
     transition-duration: .01ms !important;
   }
 }
+
+/* Conversation layout: keep messages in their own scroll viewport and reserve
+   a real footer row for the composer instead of layering it over the chat. */
+.main-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.main-panel > .topbar {
+  position: relative;
+  top: auto;
+  z-index: 4;
+  flex: 0 0 67px;
+}
+
+.main-panel > .content-area {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 28px 26px 36px;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scroll-padding-bottom: 28px;
+}
+
+.conversation-view {
+  width: min(820px, 100%);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 28px 12px 42px;
+}
+
+.conversation-date {
+  margin-bottom: 30px;
+}
+
+.message-row {
+  width: 100%;
+  min-width: 0;
+  margin: 22px 0;
+}
+
+.message-row.assistant {
+  justify-content: flex-start;
+}
+
+.message-row.assistant .message-bubble {
+  width: 100%;
+  max-width: 100%;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.message-row.user .message-bubble {
+  max-width: min(78%, 680px);
+}
+
+.main-panel > .composer-area {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  width: min(820px, calc(100% - 52px));
+  margin: 0 auto;
+  padding: 12px 0 max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(
+    180deg,
+    rgba(9, 8, 14, 0),
+    rgba(9, 8, 14, .78) 18%,
+    rgba(9, 8, 14, .96) 100%
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.main-panel > .composer-area .composer {
+  width: 100%;
+}
+
+.main-panel > .composer-area .disclaimer {
+  margin-top: 9px;
+}
+
+@media (max-width: 760px) {
+  .main-panel > .topbar {
+    flex-basis: 58px;
+    height: 58px;
+    min-height: 58px;
+  }
+
+  .main-panel > .content-area {
+    padding: 18px 15px 24px;
+    scrollbar-gutter: auto;
+  }
+
+  .conversation-view {
+    width: 100%;
+    padding: 20px 2px 30px;
+  }
+
+  .message-row {
+    margin: 18px 0;
+  }
+
+  .message-row.user .message-bubble {
+    max-width: 88%;
+  }
+
+  .main-panel > .composer-area {
+    width: calc(100% - 28px);
+    padding: 9px 0 max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 420px) {
+  .message-row.user .message-bubble {
+    max-width: 92%;
+  }
+
+  .main-panel > .composer-area .composer {
+    padding: 13px 12px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-panel > .content-area {
+    scroll-behavior: auto;
+  }
+}
