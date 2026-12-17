@@ -1052,11 +1052,7 @@ function App() {
               </button>
             </div>
           </>
-        ) : (
-          <button className="icon-button expand-sidebar" onClick={() => setSidebarOpen(true)} aria-label="Expand sidebar">
-            <ChevronRight size={18} />
-          </button>
-        )}
+        ) : null}
       </aside>
 
       <section
