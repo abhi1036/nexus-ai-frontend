@@ -12,7 +12,6 @@ import {
   Globe2,
   KeyRound,
   Mail,
-  Menu,
   MessageSquare,
   MoreHorizontal,
   Pencil,
