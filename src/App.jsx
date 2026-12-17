@@ -473,6 +473,16 @@ function App() {
     activeChatControllerRef.current?.abort();
   }, []);
 
+  const startNewChat = useCallback(() => {
+    if (chatBusy) return;
+    setMessages([]);
+    setPrompt("");
+    setActiveSessionId(null);
+    setActiveChat("new");
+    setChatError("");
+    setModelOpen(false);
+  }, [chatBusy]);
+
   useEffect(() => {
     function handleKeyboardShortcuts(event) {
       const modifierPressed = event.ctrlKey || event.metaKey;
@@ -535,16 +545,6 @@ function App() {
       "--mouse-x-tertiary", "--mouse-y-tertiary",
     ].forEach((property) => layer.style.setProperty(property, "0px"));
   }
-
-  const startNewChat = useCallback(() => {
-    if (chatBusy) return;
-    setMessages([]);
-    setPrompt("");
-    setActiveSessionId(null);
-    setActiveChat("new");
-    setChatError("");
-    setModelOpen(false);
-  }, [chatBusy]);
 
   async function openSession(session) {
     if (chatBusy || sessionActionId) return;
