@@ -279,6 +279,7 @@ function App() {
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [activeChat, setActiveChat] = useState("new");
   const [sessionActionId, setSessionActionId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [chatBusy, setChatBusy] = useState(false);
   const [chatError, setChatError] = useState("");
   const [copiedItemId, setCopiedItemId] = useState("");
@@ -574,12 +575,19 @@ function App() {
     }
   }
 
-  async function removeSession(event, session) {
+  function removeSession(event, session) {
     event.stopPropagation();
     if (chatBusy || sessionActionId) return;
-    if (!window.confirm(`Delete "${session.title}"? This cannot be undone.`)) return;
+    setDeleteTarget(session);
+  }
 
+  async function confirmDeleteSession() {
+    if (!deleteTarget || chatBusy || sessionActionId) return;
+
+    const session = deleteTarget;
     setSessionActionId(session.id);
+    setChatError("");
+
     try {
       await deleteSession(session.id);
       setSessions((current) => current.filter((item) => item.id !== session.id));
@@ -588,8 +596,10 @@ function App() {
         setActiveSessionId(null);
         setActiveChat("new");
       }
+      setDeleteTarget(null);
     } catch (error) {
       setChatError(getAuthError(error, "Could not delete this conversation."));
+      setDeleteTarget(null);
     } finally {
       setSessionActionId(null);
     }
@@ -1234,6 +1244,60 @@ function App() {
           </div>
         </footer>
       </section>
+      {deleteTarget && (
+        <div
+          className="confirm-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !sessionActionId) {
+              setDeleteTarget(null);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !sessionActionId) {
+              setDeleteTarget(null);
+            }
+          }}
+        >
+          <section
+            className="confirm-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+            aria-describedby="delete-dialog-description"
+          >
+            <div className="confirm-icon">
+              <Trash2 size={20} />
+            </div>
+            <div className="confirm-copy">
+              <div className="confirm-kicker">WORKSPACE ACTION</div>
+              <h2 id="delete-dialog-title">Delete conversation?</h2>
+              <p id="delete-dialog-description">
+                Are you sure you want to delete <strong>{deleteTarget.title}</strong>?
+                This action cannot be undone.
+              </p>
+            </div>
+            <div className="confirm-actions">
+              <button
+                type="button"
+                className="confirm-cancel-button"
+                onClick={() => setDeleteTarget(null)}
+                disabled={Boolean(sessionActionId)}
+                autoFocus
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="confirm-delete-button"
+                onClick={confirmDeleteSession}
+                disabled={Boolean(sessionActionId)}
+              >
+                {sessionActionId === deleteTarget.id ? "Deleting..." : "Delete conversation"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
       {authOpen && (
         <div
           className="auth-overlay"
