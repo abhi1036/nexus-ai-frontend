@@ -2702,3 +2702,31 @@ button:not(:disabled):active {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* The footer is only a layout wrapper; the composer is the sole visible surface. */
+.main-panel > .composer-area {
+  background: transparent !important;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  isolation: auto;
+}
+
+.main-panel > .composer-area::before,
+.main-panel > .composer-area::after {
+  content: none;
+  display: none;
+}
+
+.main-panel > .composer-area .composer {
+  position: relative;
+  z-index: 1;
+}
+
+.main-panel > .composer-area .disclaimer {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
