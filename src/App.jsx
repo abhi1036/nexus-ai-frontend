@@ -280,6 +280,9 @@ function App() {
   const [activeChat, setActiveChat] = useState("new");
   const [sessionActionId, setSessionActionId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [renameTarget, setRenameTarget] = useState(null);
+  const [renameTitle, setRenameTitle] = useState("");
+  const [renameError, setRenameError] = useState("");
   const [chatBusy, setChatBusy] = useState(false);
   const [chatError, setChatError] = useState("");
   const [copiedItemId, setCopiedItemId] = useState("");
@@ -605,18 +608,32 @@ function App() {
     }
   }
 
-  async function renameSession(event, session) {
+  function renameSession(event, session) {
     event.stopPropagation();
     if (chatBusy || sessionActionId) return;
 
-    const proposedTitle = window.prompt("Rename conversation", session.title);
-    if (proposedTitle === null) return;
+    setRenameTarget(session);
+    setRenameTitle(session.title);
+    setRenameError("");
+  }
 
-    const title = proposedTitle.trim().slice(0, 255);
-    if (!title || title === session.title) return;
+  async function confirmRenameSession(event) {
+    event.preventDefault();
+    if (!renameTarget || chatBusy || sessionActionId) return;
+
+    const session = renameTarget;
+    const title = renameTitle.trim().slice(0, 255);
+    if (!title) {
+      setRenameError("A conversation name is required.");
+      return;
+    }
+    if (title === session.title) {
+      setRenameTarget(null);
+      return;
+    }
 
     setSessionActionId(session.id);
-    setChatError("");
+    setRenameError("");
 
     try {
       const updated = await updateSession(session.id, { title });
@@ -626,8 +643,9 @@ function App() {
       if (activeSessionId === session.id) {
         setActiveChat(updated.title);
       }
+      setRenameTarget(null);
     } catch (error) {
-      setChatError(getAuthError(error, "Could not rename this conversation."));
+      setRenameError(getAuthError(error, "Could not rename this conversation."));
     } finally {
       setSessionActionId(null);
     }
@@ -1244,6 +1262,79 @@ function App() {
           </div>
         </footer>
       </section>
+      {renameTarget && (
+        <div
+          className="confirm-overlay rename-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !sessionActionId && !chatBusy) {
+              setRenameTarget(null);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !sessionActionId && !chatBusy) {
+              setRenameTarget(null);
+            }
+          }}
+        >
+          <section
+            className="rename-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rename-dialog-title"
+            aria-describedby="rename-dialog-description"
+          >
+            <div className="rename-heading">
+              <div className="rename-icon"><Pencil size={19} /></div>
+              <div className="rename-copy">
+                <div className="confirm-kicker">WORKSPACE ACTION</div>
+                <h2 id="rename-dialog-title">Rename conversation</h2>
+                <p id="rename-dialog-description">Give this conversation a name that is easy to recognize later.</p>
+              </div>
+            </div>
+            <form className="rename-form" onSubmit={confirmRenameSession}>
+              <label htmlFor="rename-conversation-title">Conversation name</label>
+              <input
+                id="rename-conversation-title"
+                type="text"
+                value={renameTitle}
+                onChange={(event) => {
+                  setRenameTitle(event.target.value);
+                  if (renameError) setRenameError("");
+                }}
+                placeholder="Enter a conversation name"
+                maxLength={255}
+                autoFocus
+                disabled={Boolean(sessionActionId)}
+              />
+              <div className="rename-field-meta">
+                <span>Up to 255 characters</span>
+                <span>{renameTitle.length}/255</span>
+              </div>
+              {renameError && <p className="rename-error" role="alert">{renameError}</p>}
+              <div className="confirm-actions rename-actions">
+                <button
+                  type="button"
+                  className="confirm-cancel-button"
+                  onClick={() => {
+                    setRenameTarget(null);
+                    setRenameError("");
+                  }}
+                  disabled={Boolean(sessionActionId)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rename-save-button"
+                  disabled={Boolean(sessionActionId) || !renameTitle.trim() || renameTitle.trim() === renameTarget.title}
+                >
+                  {sessionActionId === renameTarget.id ? "Saving..." : "Save changes"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
       {deleteTarget && (
         <div
           className="confirm-overlay"
