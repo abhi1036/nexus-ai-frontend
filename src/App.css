@@ -3674,3 +3674,23 @@ body,
   right: 8px !important;
   width: calc(100% - 8px) !important;
 }
+
+
+/* Keep the composer as the only visible input surface.
+   Suppress the generic global focus ring on its internal textarea. */
+.app-shell > .main-panel > .composer-area .composer textarea,
+.app-shell > .main-panel > .composer-area .composer textarea:focus,
+.app-shell > .main-panel > .composer-area .composer textarea:focus-visible {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.app-shell > .main-panel > .composer-area .composer textarea:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+}
