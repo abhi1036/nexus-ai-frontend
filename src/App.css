@@ -1994,3 +1994,55 @@ body::-webkit-scrollbar-thumb:hover,
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
 }
+
+/* Use the full workspace panel as the scroll container so its scrollbar
+   runs from the top bar to the bottom of the composer. */
+.main-panel {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: rgba(151, 111, 190, .78) rgba(18, 15, 24, .96);
+  scrollbar-width: thin;
+}
+
+.main-panel::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.main-panel::-webkit-scrollbar-track {
+  background: rgba(18, 15, 24, .96);
+}
+
+.main-panel::-webkit-scrollbar-thumb {
+  border: 2px solid rgba(18, 15, 24, .96);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #76549b, #a17ac7);
+}
+
+.main-panel::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #936bb8, #c09ae0);
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+}
+
+.content-area {
+  flex: 1 0 auto;
+  min-height: 0;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+
+.composer-area {
+  position: sticky;
+  bottom: 0;
+  flex-shrink: 0;
+  background: rgba(9, 8, 14, .88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
