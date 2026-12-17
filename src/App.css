@@ -2730,3 +2730,62 @@ button:not(:disabled):active {
   z-index: 1;
   background: transparent;
 }
+
+
+/* Keep the welcome content and composer in separate, non-overlapping flex rows. */
+.main-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden !important;
+}
+
+.main-panel > .topbar {
+  position: relative !important;
+  flex: 0 0 67px !important;
+}
+
+.main-panel > .content-area {
+  position: relative;
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: 28px;
+}
+
+.main-panel > .content-area:has(.welcome-screen) {
+  flex: 1 1 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto;
+  padding-bottom: 24px;
+}
+
+.main-panel > .content-area .welcome-screen {
+  min-height: 0 !important;
+  height: 100%;
+  flex: 1 0 auto !important;
+  margin-bottom: 0;
+  box-sizing: border-box;
+}
+
+.main-panel > .composer-area {
+  position: relative !important;
+  inset: auto !important;
+  flex: 0 0 auto !important;
+  width: min(820px, calc(100% - 52px));
+  margin: 0 auto !important;
+  transform: none !important;
+}
+
+@media (max-width: 760px) {
+  .main-panel > .topbar {
+    flex-basis: 58px !important;
+  }
+
+  .main-panel > .composer-area {
+    width: calc(100% - 28px);
+  }
+}
