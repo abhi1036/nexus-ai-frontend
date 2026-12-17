@@ -2046,3 +2046,22 @@ body::-webkit-scrollbar-thumb:hover,
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+
+/* Keep the aurora attached to the visible workspace, not the scrolling content. */
+.sidebar-open + .main-panel > .ambient-backdrop {
+  position: fixed;
+  inset: 0 0 0 278px;
+}
+
+.sidebar-closed + .main-panel > .ambient-backdrop {
+  position: fixed;
+  inset: 0 0 0 68px;
+}
+
+/* On narrow screens the expanded sidebar overlays the workspace. */
+@media (max-width: 760px) {
+  .sidebar-open + .main-panel > .ambient-backdrop,
+  .sidebar-closed + .main-panel > .ambient-backdrop {
+    inset: 0;
+  }
+}
