@@ -1737,3 +1737,233 @@ h1 span {
 .markdown-code-block::-webkit-scrollbar-corner {
   background: rgba(25, 20, 33, .92);
 }
+
+/* Remove the browser's default page gutter and keep the workspace viewport clean. */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+}
+
+/* Consistent dark-purple scrollbars across the workspace and page scroll areas. */
+:root {
+  scrollbar-color: rgba(151, 111, 190, .78) rgba(18, 15, 24, .96);
+  scrollbar-width: thin;
+}
+
+html,
+body,
+#root,
+.app-shell,
+.content-area {
+  scrollbar-color: rgba(151, 111, 190, .78) rgba(18, 15, 24, .96);
+  scrollbar-width: thin;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#root::-webkit-scrollbar,
+.app-shell::-webkit-scrollbar,
+.content-area::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+#root::-webkit-scrollbar-track,
+.app-shell::-webkit-scrollbar-track,
+.content-area::-webkit-scrollbar-track {
+  background: rgba(18, 15, 24, .96);
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+#root::-webkit-scrollbar-thumb,
+.app-shell::-webkit-scrollbar-thumb,
+.content-area::-webkit-scrollbar-thumb {
+  border: 2px solid rgba(18, 15, 24, .96);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #76549b, #a17ac7);
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+#root::-webkit-scrollbar-thumb:hover,
+.app-shell::-webkit-scrollbar-thumb:hover,
+.content-area::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #936bb8, #c09ae0);
+}
+
+/* Nexus confirmation dialog used for destructive workspace actions. */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(5, 4, 9, .76);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: confirm-overlay-in .16s ease-out;
+}
+
+.confirm-panel {
+  width: min(440px, 100%);
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  column-gap: 15px;
+  row-gap: 22px;
+  padding: 25px;
+  border: 1px solid rgba(190, 151, 229, .28);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(127, 77, 173, .17), transparent 52%),
+    linear-gradient(145deg, #1c1725, #100d17 75%);
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, .58),
+    0 0 35px rgba(125, 78, 173, .13),
+    inset 0 1px rgba(255, 255, 255, .055);
+  animation: confirm-panel-in .18s ease-out;
+}
+
+.confirm-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(219, 131, 154, .24);
+  border-radius: 12px;
+  background: rgba(142, 62, 88, .16);
+  color: #e39aaa;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .04);
+}
+
+.confirm-copy {
+  min-width: 0;
+}
+
+.confirm-kicker {
+  margin: 1px 0 7px;
+  color: #a88bc4;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: 1.25px;
+}
+
+.confirm-copy h2 {
+  margin: 0;
+  color: #f1e9fa;
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.confirm-copy p {
+  margin: 9px 0 0;
+  color: #a99eb5;
+  font-size: 12.5px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.confirm-copy p strong {
+  color: #e6d8f2;
+  font-weight: 700;
+}
+
+.confirm-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(190, 163, 232, .12);
+}
+
+.confirm-cancel-button,
+.confirm-delete-button {
+  min-height: 39px;
+  padding: 0 15px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.confirm-cancel-button {
+  border: 1px solid rgba(190, 163, 232, .18);
+  background: rgba(255, 255, 255, .025);
+  color: #c3b7d0;
+}
+
+.confirm-cancel-button:hover:not(:disabled) {
+  border-color: rgba(190, 151, 229, .38);
+  background: rgba(145, 100, 186, .12);
+  color: #f0e6fb;
+}
+
+.confirm-delete-button {
+  border: 1px solid rgba(212, 126, 151, .32);
+  background: linear-gradient(145deg, #a65371, #70364f);
+  color: #fff4f7;
+  box-shadow: 0 5px 18px rgba(139, 58, 84, .2), inset 0 1px rgba(255, 255, 255, .12);
+}
+
+.confirm-delete-button:hover:not(:disabled) {
+  background: linear-gradient(145deg, #bd6484, #84415f);
+  transform: translateY(-1px);
+}
+
+.confirm-cancel-button:disabled,
+.confirm-delete-button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+@keyframes confirm-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes confirm-panel-in {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 520px) {
+  .confirm-panel {
+    column-gap: 12px;
+    padding: 20px;
+  }
+  .confirm-copy h2 {
+    font-size: 16px;
+  }
+  .confirm-copy p {
+    font-size: 12px;
+  }
+  .confirm-cancel-button,
+  .confirm-delete-button {
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-overlay,
+  .confirm-panel {
+    animation: none;
+  }
+  .confirm-cancel-button,
+  .confirm-delete-button {
+    transition: none;
+  }
+}
