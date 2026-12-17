@@ -268,6 +268,7 @@ function App() {
   const ambientRef = useRef(null);
   const verificationStartedRef = useRef(false);
   const messagesEndRef = useRef(null);
+  const contentAreaRef = useRef(null);
   const activeChatControllerRef = useRef(null);
   const [activeModel, setActiveModel] = useState("auto");
   const [modelOpen, setModelOpen] = useState(false);
@@ -466,7 +467,12 @@ function App() {
   }, [currentUser, search]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const scrollContainer = contentAreaRef.current;
+    if (!scrollContainer) return;
+
+    // Scroll the actual conversation viewport, not the document or an ancestor.
+    // This keeps the newest streamed content above the fixed composer row.
+    scrollContainer.scrollTop = scrollContainer.scrollHeight;
   }, [messages]);
 
   useEffect(() => () => {
@@ -1099,7 +1105,7 @@ function App() {
           </div>
         </header>
 
-        <div className="content-area">
+        <div className="content-area" ref={contentAreaRef}>
           {messages.length === 0 ? (
             <div className="welcome-screen">
               <div className="welcome-orb" aria-hidden="true">
