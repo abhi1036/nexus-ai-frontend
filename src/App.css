@@ -3487,3 +3487,38 @@ button:not(:disabled):active {
     display: none;
   }
 }
+
+
+/* Minimal conversation scrollbar: unobtrusive like ChatGPT, with no browser arrows. */
+.app-shell > .main-panel > .content-area {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(180, 157, 205, .24) transparent;
+}
+
+.app-shell > .main-panel > .content-area::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(190, 174, 210, .22);
+}
+
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(202, 181, 226, .48);
+}
+
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-button,
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-button:single-button,
+.app-shell > .main-panel > .content-area::-webkit-scrollbar-corner {
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+}
