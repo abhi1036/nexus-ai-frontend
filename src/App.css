@@ -3229,3 +3229,261 @@ button:not(:disabled):active {
     padding-left: 10px !important;
   }
 }
+
+
+/* Conversation polish: clean reading column, lightweight assistant responses,
+   compact user bubbles, and a more deliberate composer surface. */
+.app-shell > .main-panel > .content-area .conversation-view {
+  width: min(820px, 100%);
+  padding: 28px 8px 42px;
+}
+
+.conversation-date {
+  margin: 8px 0 34px;
+  color: rgba(177, 164, 193, .58);
+  font-size: 10px;
+  letter-spacing: 1.35px;
+}
+
+.app-shell > .main-panel > .content-area .message-row {
+  width: 100%;
+  min-width: 0;
+  margin: 24px 0;
+  align-items: flex-start;
+}
+
+.app-shell > .main-panel > .content-area .message-row.assistant {
+  justify-content: flex-start;
+}
+
+.app-shell > .main-panel > .content-area .message-row.assistant .message-bubble {
+  width: 100%;
+  max-width: 100%;
+  padding: 1px 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #e9e2f0;
+  font-size: 15.5px;
+  line-height: 1.8;
+}
+
+.app-shell > .main-panel > .content-area .message-row.user {
+  justify-content: flex-end;
+}
+
+.app-shell > .main-panel > .content-area .message-row.user .message-bubble {
+  width: auto;
+  max-width: min(76%, 650px);
+  padding: 12px 17px;
+  border: 1px solid rgba(190, 155, 229, .18);
+  border-radius: 19px 19px 5px 19px;
+  background: linear-gradient(145deg, rgba(87, 58, 119, .72), rgba(54, 39, 72, .86));
+  box-shadow: none;
+  color: #f4edf9;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+.app-shell > .main-panel > .content-area .message-row.message-error .message-bubble {
+  max-width: 100%;
+  padding: 12px 15px;
+  border: 1px solid rgba(221, 127, 143, .24);
+  border-radius: 12px;
+  background: rgba(100, 42, 57, .18);
+}
+
+.app-shell > .main-panel > .content-area .markdown-content {
+  font-size: 15.5px;
+  line-height: 1.8;
+}
+
+.app-shell > .main-panel > .content-area .markdown-paragraph {
+  margin: 0 0 17px;
+  line-height: 1.82;
+}
+
+.app-shell > .main-panel > .content-area .markdown-heading {
+  margin: 27px 0 11px;
+  line-height: 1.38;
+  letter-spacing: -.35px;
+}
+
+.app-shell > .main-panel > .content-area .markdown-content h2 {
+  font-size: 20px;
+}
+
+.app-shell > .main-panel > .content-area .markdown-content h3 {
+  font-size: 17px;
+}
+
+.app-shell > .main-panel > .content-area .markdown-list {
+  margin: 10px 0 19px;
+  padding-left: 26px;
+  line-height: 1.82;
+}
+
+.app-shell > .main-panel > .content-area .markdown-list li {
+  margin: 6px 0;
+  padding-left: 5px;
+}
+
+.app-shell > .main-panel > .content-area .markdown-code-block {
+  margin: 16px 0 20px;
+  padding: 39px 17px 17px;
+  border: 1px solid rgba(190, 163, 232, .14);
+  border-radius: 12px;
+  background: #0d0b12;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .025);
+}
+
+.app-shell > .main-panel > .content-area .markdown-code-block code {
+  font-size: 12.5px;
+  line-height: 1.78;
+}
+
+.app-shell > .main-panel > .content-area .markdown-quote {
+  margin: 15px 0 19px;
+  padding: 5px 0 5px 16px;
+  line-height: 1.8;
+}
+
+.app-shell > .main-panel > .content-area .message-actions {
+  margin-top: 13px;
+}
+
+.app-shell > .main-panel > .content-area .message-copy-button {
+  min-height: 30px;
+  padding: 5px 9px;
+  border-color: transparent;
+  background: transparent;
+  color: rgba(174, 162, 188, .72);
+}
+
+.app-shell > .main-panel > .content-area .message-copy-button:hover {
+  border-color: rgba(190, 163, 232, .17);
+  background: rgba(151, 111, 190, .12);
+  color: #eadcff;
+}
+
+.app-shell > .main-panel > .content-area .message-meta {
+  margin-top: 13px;
+  padding-top: 10px;
+  color: rgba(165, 151, 181, .62);
+  font-size: 10px;
+}
+
+.app-shell > .main-panel > .composer-area {
+  padding: 10px 26px max(15px, env(safe-area-inset-bottom)) !important;
+}
+
+.app-shell > .main-panel > .composer-area .composer {
+  padding: 17px 18px 12px;
+  border: 1px solid rgba(190, 163, 232, .23);
+  border-radius: 19px;
+  background: linear-gradient(145deg, rgba(29, 23, 38, .98), rgba(17, 14, 24, .98));
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .26), 0 0 24px rgba(112, 68, 158, .07);
+}
+
+.app-shell > .main-panel > .composer-area .composer:focus-within {
+  border-color: rgba(190, 151, 235, .42);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .28), 0 0 26px rgba(132, 83, 186, .10);
+}
+
+.app-shell > .main-panel > .composer-area .composer textarea {
+  min-height: 38px;
+  max-height: 180px;
+  resize: none;
+  padding: 2px 3px 10px;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.app-shell > .main-panel > .composer-area .composer-toolbar {
+  min-height: 34px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(190, 163, 232, .09);
+}
+
+.app-shell > .main-panel > .composer-area .composer-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.app-shell > .main-panel > .composer-area .model-picker {
+  height: 33px;
+  padding: 0 11px;
+  font-size: 11px;
+}
+
+.app-shell > .main-panel > .composer-area .send-button {
+  width: 36px;
+  height: 36px;
+}
+
+.app-shell > .main-panel > .composer-area .disclaimer {
+  margin-top: 8px;
+  color: rgba(174, 163, 187, .58);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .app-shell > .main-panel > .content-area .conversation-view {
+    padding: 20px 2px 32px;
+  }
+
+  .app-shell > .main-panel > .content-area .message-row {
+    margin: 20px 0;
+  }
+
+  .app-shell > .main-panel > .content-area .message-row.assistant .message-bubble,
+  .app-shell > .main-panel > .content-area .markdown-content {
+    font-size: 14.5px;
+  }
+
+  .app-shell > .main-panel > .content-area .message-row.user .message-bubble {
+    max-width: 88%;
+    font-size: 14px;
+  }
+
+  .app-shell > .main-panel > .content-area .markdown-code-block {
+    margin-right: -2px;
+    margin-left: -2px;
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .app-shell > .main-panel > .composer-area {
+    padding: 8px 14px max(10px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .app-shell > .main-panel > .composer-area .composer {
+    padding: 14px 13px 10px;
+    border-radius: 17px;
+  }
+
+  .app-shell > .main-panel > .composer-area .composer textarea {
+    font-size: 14px;
+  }
+
+  .app-shell > .main-panel > .composer-area .disclaimer {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-shell > .main-panel > .content-area .message-row.user .message-bubble {
+    max-width: 92%;
+  }
+
+  .app-shell > .main-panel > .composer-area {
+    padding-right: 10px !important;
+    padding-left: 10px !important;
+  }
+
+  .app-shell > .main-panel > .composer-area .composer-hint {
+    display: none;
+  }
+}
