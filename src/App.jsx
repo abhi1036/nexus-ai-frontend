@@ -496,6 +496,13 @@ function App() {
 
       if (event.key.toLowerCase() === "s" && event.shiftKey) {
         event.preventDefault();
+        setSidebarOpen((open) => !open);
+        return;
+      }
+
+      if (event.key.toLowerCase() === "f" && event.altKey) {
+        event.preventDefault();
+        setSidebarOpen(true);
         setShowSearch(true);
         window.requestAnimationFrame(() => {
           document.getElementById("conversation-search")?.focus();
@@ -1052,7 +1059,16 @@ function App() {
               </button>
             </div>
           </>
-        ) : null}
+        ) : (
+          <button
+            className="icon-button collapsed-sidebar-toggle"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Expand sidebar"
+            title="Expand sidebar (Ctrl+Shift+S)"
+          >
+            <PanelLeft size={18} />
+          </button>
+        )}
       </aside>
 
       <section
@@ -1075,11 +1091,6 @@ function App() {
         </div>
         <header className="topbar">
           <div className="topbar-left">
-            {!sidebarOpen && (
-              <button className="icon-button" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar">
-                <Menu size={18} />
-              </button>
-            )}
             <div className="breadcrumb"><span>Workspace</span><ChevronRight size={13} /><strong>{activeChat === "new" ? "New conversation" : activeChat}</strong></div>
           </div>
           <div className="topbar-right">
