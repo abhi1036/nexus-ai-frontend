@@ -35,3 +35,5 @@ secrets/
 *.njsproj
 *.sln
 *.sw?
+
+docker.env
