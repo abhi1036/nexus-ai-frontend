@@ -2634,3 +2634,71 @@ button:not(:disabled):active {
     height: 36px;
   }
 }
+
+
+/* Smooth sidebar motion: animate the full rail geometry, not width alone. */
+.app-shell > .sidebar {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  overflow: hidden;
+  will-change: width, min-width, flex-basis, padding;
+  transition:
+    width 360ms cubic-bezier(.22, .75, .25, 1),
+    min-width 360ms cubic-bezier(.22, .75, .25, 1),
+    flex-basis 360ms cubic-bezier(.22, .75, .25, 1),
+    padding 360ms cubic-bezier(.22, .75, .25, 1),
+    border-color 260ms ease,
+    box-shadow 360ms ease;
+}
+
+.app-shell > .sidebar.sidebar-open {
+  flex-basis: 278px;
+}
+
+.app-shell > .sidebar.sidebar-closed {
+  flex-basis: 68px;
+}
+
+.sidebar .brand-mark,
+.sidebar .brand-copy,
+.sidebar .sidebar-toggle,
+.sidebar .collapsed-sidebar-toggle {
+  transition:
+    opacity 180ms ease,
+    transform 260ms cubic-bezier(.22, .75, .25, 1),
+    background-color 180ms ease;
+}
+
+.sidebar-closed .brand-mark {
+  transform: scale(.96);
+}
+
+.collapsed-sidebar-toggle {
+  transform: translateX(0);
+}
+
+@media (max-width: 760px) {
+  .app-shell > .sidebar.sidebar-open {
+    flex-basis: 278px;
+    transition:
+      width 320ms cubic-bezier(.22, .75, .25, 1),
+      min-width 320ms cubic-bezier(.22, .75, .25, 1),
+      flex-basis 320ms cubic-bezier(.22, .75, .25, 1),
+      padding 320ms cubic-bezier(.22, .75, .25, 1),
+      box-shadow 320ms ease;
+  }
+
+  .app-shell > .sidebar.sidebar-closed {
+    flex-basis: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell > .sidebar,
+  .sidebar .brand-mark,
+  .sidebar .brand-copy,
+  .sidebar .sidebar-toggle,
+  .sidebar .collapsed-sidebar-toggle {
+    transition-duration: .01ms !important;
+  }
+}
