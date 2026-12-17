@@ -2065,3 +2065,56 @@ body::-webkit-scrollbar-thumb:hover,
     inset: 0;
   }
 }
+
+/* Give the composer its own raised surface instead of tinting the entire footer. */
+.composer-area {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 18px 0 20px;
+}
+
+.composer {
+  border: 1px solid rgba(205, 174, 239, .38);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(39, 30, 52, .985), rgba(17, 13, 24, .99));
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, .48),
+    0 8px 28px rgba(107, 66, 149, .20),
+    inset 0 1px rgba(255, 255, 255, .11);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+  isolation: isolate;
+}
+
+.composer:focus-within {
+  border-color: rgba(215, 185, 246, .58);
+  background:
+    linear-gradient(145deg, rgba(44, 33, 59, .99), rgba(19, 15, 28, .995));
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, .52),
+    0 9px 34px rgba(130, 82, 177, .25),
+    inset 0 1px rgba(255, 255, 255, .14);
+}
+
+.composer textarea {
+  color: #f4edf9;
+}
+
+.composer textarea::placeholder {
+  color: #a094ae;
+}
+
+.disclaimer {
+  color: #a197ad;
+}
+
+@media (max-width: 760px) {
+  .composer-area {
+    padding: 12px 0 14px;
+  }
+  .composer {
+    border-radius: 16px;
+  }
+}
