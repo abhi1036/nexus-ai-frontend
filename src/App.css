@@ -2789,3 +2789,86 @@ button:not(:disabled):active {
     width: calc(100% - 28px);
   }
 }
+
+
+/* Fit the complete welcome state above the composer on normal laptop viewports.
+   The content may scroll on genuinely short screens, but is never hidden under the footer. */
+.main-panel > .content-area:has(.welcome-screen) {
+  align-items: center;
+  justify-content: center;
+  padding: 18px 26px 14px;
+  overflow-y: auto;
+}
+
+.main-panel > .content-area .welcome-screen {
+  width: min(710px, 100%);
+  height: auto !important;
+  min-height: 0 !important;
+  flex: 0 0 auto !important;
+  padding: 0;
+  margin: auto;
+}
+
+@media (max-height: 900px) {
+  .main-panel > .content-area:has(.welcome-screen) {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .main-panel > .content-area .welcome-orb {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 12px;
+  }
+
+  .main-panel > .content-area .eyebrow {
+    margin-bottom: 10px;
+  }
+
+  .main-panel > .content-area h1 {
+    font-size: clamp(36px, 4.4vw, 48px);
+    line-height: 1.08;
+  }
+
+  .main-panel > .content-area .welcome-description {
+    margin: 10px 0 18px;
+    line-height: 1.55;
+  }
+
+  .main-panel > .content-area .suggestion-grid {
+    gap: 8px;
+  }
+
+  .main-panel > .content-area .suggestion-card {
+    padding: 10px 12px;
+  }
+
+  .main-panel > .composer-area {
+    padding-top: 7px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 700px) {
+  .main-panel > .content-area .welcome-orb {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 8px;
+  }
+
+  .main-panel > .content-area .eyebrow {
+    margin-bottom: 7px;
+  }
+
+  .main-panel > .content-area h1 {
+    font-size: 36px;
+  }
+
+  .main-panel > .content-area .welcome-description {
+    margin: 7px 0 12px;
+  }
+
+  .main-panel > .content-area .suggestion-card {
+    padding: 8px 10px;
+  }
+}
