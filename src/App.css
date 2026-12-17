@@ -1967,3 +1967,30 @@ body::-webkit-scrollbar-thumb:hover,
     transition: none;
   }
 }
+
+/* Prevent the flex layout from stretching the main panel and clipping its scrollbar. */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+
+.main-panel {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.topbar,
+.composer-area {
+  flex-shrink: 0;
+}
+
+.content-area {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
