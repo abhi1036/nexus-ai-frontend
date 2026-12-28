@@ -1,36 +1,36 @@
 # Nexus AI architecture
 
-This repository contains the React + Vite client. The FastAPI backend is maintained separately. The diagrams below describe the application boundaries and request flow; the Oracle backend deployment is planned, not yet live.
+Nexus AI is a deployed multi-model AI workspace. This repository contains the React + Vite client; the FastAPI backend is maintained separately.
+
+**Live application:** https://www.nexus-ai-nv.run.place/  
+**Frontend hosting:** Cloudflare Pages  
+**Backend hosting:** Oracle Cloud
 
 ## 1. System architecture
 
 ```mermaid
 flowchart LR
-  U["User / Browser"] --> FE["Nexus AI Frontend<br/>React + Vite"]
+  U["User / Browser"] --> DOMAIN["www.nexus-ai-nv.run.place"]
+  DOMAIN --> CF["Cloudflare Pages"]
+  CF --> FE["React + Vite Frontend"]
   FE <-->|"HTTPS / REST"| API["FastAPI Backend"]
   FE <-->|"Authenticated SSE"| STREAM["Chat stream endpoint"]
-  subgraph Backend["Backend application"]
-    AUTH["Authentication"]
-    CHAT["Chat API"]
-    SESS["Sessions API"]
-    MODELS["Model discovery"]
-    ROUTER["Task classifier & model router"]
-    EXEC["Executor & fallback"]
-    PROVIDER["Provider adapters"]
-    AUTH --> CHAT
-    CHAT --> ROUTER --> EXEC --> PROVIDER
-    SESS --- CHAT
-    MODELS --- ROUTER
+
+  subgraph OCI["Oracle Cloud"]
+    API --> AUTH["Authentication"]
+    API --> CHAT["Chat API"]
+    API --> SESS["Sessions API"]
+    API --> MODELS["Model discovery"]
+    CHAT --> ROUTER["Task classifier & model router"]
+    ROUTER --> EXEC["Executor & fallback"]
+    EXEC --> PROVIDER["Provider adapters"]
   end
-  API --- AUTH
-  STREAM --- CHAT
+
   PROVIDER --> NVIDIA["NVIDIA API"]
-  CHAT <--> DB[("PostgreSQL")]
-  AUTH <--> DB
+  AUTH <--> DB[("PostgreSQL")]
   SESS <--> DB
-  ROUTER --> REG["Model registry"]
-  FE -. "Frontend hosting: deployed" .-> CF["Cloudflare Pages"]
-  API -. "Backend hosting: planned" .-> OCI["Oracle Cloud VM"]
+  CHAT <--> DB
+  AUTH --> BREVO["Brevo transactional email"]
 ```
 
 ## 2. Chat request lifecycle
@@ -39,11 +39,12 @@ flowchart LR
 sequenceDiagram
   actor User
   participant UI as React client
-  participant API as FastAPI
+  participant API as FastAPI on Oracle Cloud
   participant Router as Classifier / selector
   participant Exec as Model executor
   participant Provider as Provider adapter
   participant Model as Selected LLM
+
   User->>UI: Submit prompt
   UI->>API: Authenticated chat request
   API->>API: Validate user, session and payload
@@ -80,38 +81,64 @@ flowchart TD
   E -->|Failure after partial output| K["Preserve partial output / report stream failure"]
 ```
 
-Fallback is constrained by execution state: automatically restarting after visible partial output can duplicate content, so post-output failures must be handled separately.
+Fallback is constrained by execution state: automatically restarting after visible partial output can duplicate content, so post-output failures are handled separately.
 
 ## 4. Frontend responsibilities
 
 - Render the chat workspace and responsive navigation.
-- Manage sign-in, registration and email verification flows.
+- Manage sign-in, registration, and email verification flows.
 - Discover available models and expose Auto/manual model selection.
-- Create, search, reopen, rename and delete conversation sessions.
+- Create, search, reopen, rename, and delete conversation sessions.
 - Consume authenticated Server-Sent Events for assistant output.
-- Render formatted responses and provide copy, stop and keyboard actions.
+- Restore the current user's session after a page refresh.
+- Render formatted responses and provide copy, stop, and keyboard actions.
 
 ## 5. Backend responsibilities
 
-The frontend delegates privileged and persistent operations to FastAPI:
+The frontend delegates privileged and persistent operations to the FastAPI service:
 
-- Authentication, access-token validation and user identity.
+- Authentication, access-token validation, and user identity.
 - Session and conversation persistence.
-- Model discovery, model registry and routing decisions.
+- Model discovery, model registry, and routing decisions.
 - Provider credentials and model inference.
-- Stream lifecycle, error handling, fallback policy and usage metrics.
+- Stream lifecycle, error handling, fallback policy, and usage metrics.
 - Per-user chat rate limiting.
+- Transactional email verification.
 
-Provider API keys, database credentials and other secrets must remain on the backend. Never put secrets in frontend source code or `VITE_*` variables.
+Provider API keys, database credentials, and other secrets remain on the backend. Never put secrets in frontend source code or `VITE_*` variables.
 
-## 6. Deployment boundary
+## 6. Production deployment
 
 | Component | Platform | Status |
 | --- | --- | --- |
 | React + Vite frontend | Cloudflare Pages | Deployed |
-| Frontend custom domain | Cloudflare Pages custom domain | Active |
-| FastAPI backend | Oracle Cloud VM | Planned |
-| PostgreSQL | Backend host / managed database | Backend deployment pending |
-| NVIDIA inference | NVIDIA API | Backend integration implemented; production connectivity pending |
+| Canonical frontend domain | `www.nexus-ai-nv.run.place` | Active |
+| FastAPI backend | Oracle Cloud | Deployed |
+| Persistent application data | PostgreSQL | Integrated |
+| Model inference | NVIDIA API | Integrated |
+| Transactional email | Brevo HTTPS API | Integrated |
 
-The frontend requires `VITE_API_BASE_URL` to point to the public HTTPS backend URL at build time. The backend must allow the deployed frontend origin through CORS. Use HTTPS for API and streaming traffic.
+### Request and configuration flow
+
+- The browser loads the frontend from [www.nexus-ai-nv.run.place](https://www.nexus-ai-nv.run.place/).
+- The Cloudflare Pages build receives `VITE_API_BASE_URL`, which points to the public HTTPS endpoint of the Oracle Cloud backend.
+- The backend's `CORS_ORIGINS` allow-list includes the exact production frontend origin.
+- The backend's `FRONTEND_URL` is set to the canonical frontend URL so account-verification links return users to the correct site.
+- NVIDIA and Brevo credentials, JWT secrets, and database credentials are configured only in the backend environment.
+
+## 7. Local development
+
+For local frontend development, set the API base URL in `.env`:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Start the backend locally, then run:
+
+```bash
+npm install
+npm run dev
+```
+
+For production, use the Oracle Cloud backend endpoint rather than the local development URL.
