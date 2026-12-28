@@ -872,6 +872,7 @@ function App() {
     const controller = new AbortController();
 
     activeChatControllerRef.current = controller;
+    setModelOpen(false);
     setChatBusy(true);
     setChatError("");
     setCopiedItemId("");
@@ -893,6 +894,11 @@ function App() {
     ]);
 
     let sessionId = activeSessionId;
+    let requestTimedOut = false;
+    const requestTimeoutId = window.setTimeout(() => {
+      requestTimedOut = true;
+      controller.abort();
+    }, 150_000);
 
     try {
       if (!sessionId) {
@@ -968,7 +974,7 @@ function App() {
           : message,
       ));
     } catch (error) {
-      if (error?.name === "AbortError") {
+      if (error?.name === "AbortError" && !requestTimedOut) {
         setMessages((current) => current.map((item) => {
           if (item.id !== assistantMessageId) return item;
 
@@ -982,10 +988,12 @@ function App() {
           };
         }));
       } else {
-        const message = getAuthError(
-          error,
-          "Nexus AI could not complete this response. Please try again.",
-        );
+        const message = requestTimedOut
+          ? "This model request timed out. Please retry or choose another model."
+          : getAuthError(
+              error,
+              "Nexus AI could not complete this response. Please try again.",
+            );
 
         setMessages((current) => current.map((item) => {
           if (item.id !== assistantMessageId) return item;
@@ -1010,6 +1018,7 @@ function App() {
         }
       }
     } finally {
+      window.clearTimeout(requestTimeoutId);
       if (activeChatControllerRef.current === controller) {
         activeChatControllerRef.current = null;
       }
@@ -1348,11 +1357,13 @@ function App() {
                     type="button"
                     className={`model-picker ${modelOpen ? "model-picker-open" : ""}`}
                     onClick={() => setModelOpen((value) => !value)}
-                    aria-expanded={modelOpen}
+                    aria-expanded={modelOpen && !chatBusy}
+                    disabled={chatBusy}
+                    aria-label="Choose model"
                   >
                     <span className="model-indicator" /><span>{selectedModel.name}</span><ChevronDown size={14} />
                   </button>
-                  {modelOpen && (
+                  {modelOpen && !chatBusy && (
                     <div className="model-menu">
                       <div className="model-menu-heading">CHOOSE YOUR MODEL</div>
                       {modelsLoading && (
