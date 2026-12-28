@@ -103,6 +103,16 @@ export async function fetchSessions(params = {}) {
   return data;
 }
 
+export async function fetchMyUsage() {
+  const { data } = await apiClient.get("/api/usage/me");
+  return data;
+}
+
+export async function fetchAdminUsage() {
+  const { data } = await apiClient.get("/api/usage/admin");
+  return data;
+}
+
 export async function fetchSession(sessionId) {
   const { data } = await apiClient.get(`/api/sessions/${encodeURIComponent(sessionId)}`);
   return data;

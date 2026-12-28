@@ -24,6 +24,9 @@ flowchart LR
     CHAT --> WEB["Freshness intent detection"]
     WEB --> TAVILY["Tavily Search API"]
     WEB --> ROUTER["Task classifier & model router"]
+    CHAT --> CTX["Context manager / token budget"]
+    CTX --> SUMMARY["Rolling conversation summary"]
+    API --> USAGE["Per-user usage & quota APIs"]
     ROUTER --> EXEC["Executor & fallback"]
     EXEC --> PROVIDER["Provider adapters"]
   end
@@ -121,6 +124,10 @@ Provider API keys, database credentials, and other secrets remain on the backend
 | Model inference | NVIDIA API | Integrated |
 | Transactional email | Brevo HTTPS API | Integrated |
 | Live web search | Tavily Search API | Optional; enable with `TAVILY_API_KEY` |
+| Context management | Backend context manager | Per-model limits, sliding window, rolling summaries |
+| Usage analytics | PostgreSQL usage events | Per-user and per-model token accounting |
+| Token quotas | Backend rolling 24-hour reservations | Configurable per-user budget |
+
 
 ### Request and configuration flow
 

@@ -54,6 +54,11 @@ Nexus AI is designed as one workspace for multiple AI models, rather than a chat
 - **Live web intelligence:** Automatically search current web/news sources for freshness-sensitive prompts and show source links with publication dates.
 - **Responsive dark interface:** Workspace navigation, animated aurora background, and purple visual accents.
 - **Media upload entry point:** The Add media control currently displays a coming-soon notice.
+- **Context awareness:** Displays the selected model's configured context window and reports the approximate context size used for each response.
+- **Usage & limits dashboard:** Shows per-account token consumption, remaining rolling 24-hour allowance, and usage breakdown by model.
+- **Admin usage overview:** Displays registered/active users and per-user usage only for backend-allowlisted admin accounts.
+- **Long conversation support:** Works with backend sliding-window context selection and rolling summaries of older turns.
+
 
 ## Architecture
 
@@ -285,6 +290,9 @@ The frontend's `VITE_API_BASE_URL` is configured as a Cloudflare Pages build var
 - [x] Conversation persistence and session management.
 - [x] Model discovery, intelligent routing, and fallback execution.
 - [x] Authenticated streaming chat.
+- [x] Per-model context indicators and response context metadata.
+- [x] Per-account usage dashboard and backend-enforced token quota.
+
 - [x] Production frontend/backend integration.
 - [ ] Media and file uploads (coming soon).
 
