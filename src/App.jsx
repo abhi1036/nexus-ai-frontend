@@ -1378,6 +1378,15 @@ function App() {
                         {message.fallbackNotice}
                       </div>
                     )}
+                    {message.contextInfo && (
+                      <div className="context-usage-note">
+                        <span>
+                          Context · {Number(message.contextInfo.estimatedInputTokens || 0).toLocaleString()} /{" "}
+                          {Number(message.contextInfo.contextWindowTokens || 0).toLocaleString()} tokens
+                        </span>
+                        {message.contextInfo.summaryUsed && <small>Older history summarized</small>}
+                      </div>
+                    )}
                     {message.webSearch && (
                       <div className="web-search-meta" aria-label="Web search information">
                         <div className="web-search-heading">
