@@ -943,6 +943,23 @@ function App() {
               : message,
           ));
         },
+        onEvent: (event) => {
+          if (event?.type !== "web_search") return;
+
+          setMessages((current) => current.map((message) =>
+            message.id === assistantMessageId
+              ? {
+                  ...message,
+                  webSearch: {
+                    status: event.status,
+                    query: event.query,
+                    searchedAt: event.searched_at,
+                    sources: Array.isArray(event.sources) ? event.sources : [],
+                  },
+                }
+              : message,
+          ));
+        },
       });
 
       setMessages((current) => current.map((message) =>
@@ -1230,6 +1247,37 @@ function App() {
                         />
                       )
                       : message.content || (message.streaming ? "Thinking..." : "")}
+                    {message.webSearch && (
+                      <div className="web-search-meta" aria-label="Web search information">
+                        <div className="web-search-heading">
+                          <Globe2 size={13} />
+                          <span>
+                            {message.webSearch.status === "completed"
+                              ? `Searched the web · ${message.webSearch.sources.length} sources`
+                              : message.webSearch.status === "empty"
+                                ? "Web search found no usable sources"
+                                : "Live web search unavailable"}
+                          </span>
+                        </div>
+                        {message.webSearch.sources.length > 0 && (
+                          <div className="web-search-source-list">
+                            {message.webSearch.sources.map((source) => (
+                              <a
+                                className="web-search-source"
+                                key={source.url}
+                                href={source.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={source.title}
+                              >
+                                <span>{source.title}</span>
+                                {source.published_date && <small>{source.published_date}</small>}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                     {message.streaming && <span className="message-stream-cursor" />}
                     {message.role === "assistant" && !message.streaming && message.content && (
                       <div className="message-actions">
