@@ -57,6 +57,13 @@ const autoModel = {
   tag: "RECOMMENDED",
 };
 
+function formatContextWindow(tokens) {
+  const value = Number(tokens || 0);
+  if (!value) return "";
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(value % 1_000_000 === 0 ? 0 : 1)}M context`;
+  return `${Math.round(value / 1024)}K context`;
+}
+
 const suggestions = [
   { title: "Build something", description: "Design systems & write code", icon: Cpu, prompt: "Help me design a scalable backend architecture." },
   { title: "Explore an idea", description: "Learn, reason & discover", icon: Sparkles, prompt: "Explain a complex topic in a simple way." },
@@ -469,7 +476,11 @@ function App() {
       autoModel,
       ...availableModels.map((model) => ({
         ...model,
-        detail: `${model.provider} · ${(model.capabilities ?? []).slice(0, 2).join(" · ")}`,
+        detail: [
+          model.provider,
+          ...(model.capabilities ?? []).slice(0, 2),
+          formatContextWindow(model.context_window_tokens),
+        ].filter(Boolean).join(" · "),
         tag: (model.primary_use ?? "available").replaceAll("_", " ").toUpperCase(),
       })),
     ],
