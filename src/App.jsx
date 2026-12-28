@@ -895,9 +895,10 @@ function App() {
 
     let sessionId = activeSessionId;
     let requestTimedOut = false;
-    // MiniMax Flash can have a longer time-to-first-token on NVIDIA NIM.
-    // Keep the browser alive slightly longer than its 240s backend timeout.
-    const requestTimeoutMs = activeModel === "minimax" ? 270_000 : 150_000;
+    // The backend gives MiniMax only 8 seconds to start responding, then
+    // tries the configured fallback. Keep a short overall guard for the
+    // fallback chain as well.
+    const requestTimeoutMs = activeModel === "minimax" ? 30_000 : 150_000;
     const requestTimeoutId = window.setTimeout(() => {
       requestTimedOut = true;
       controller.abort();
@@ -953,6 +954,15 @@ function App() {
           ));
         },
         onEvent: (event) => {
+          if (event?.type === "fallback") {
+            setMessages((current) => current.map((message) =>
+              message.id === assistantMessageId
+                ? { ...message, fallbackNotice: event.message }
+                : message,
+            ));
+            return;
+          }
+
           if (event?.type !== "web_search") return;
 
           setMessages((current) => current.map((message) =>
@@ -1259,6 +1269,11 @@ function App() {
                         />
                       )
                       : message.content || (message.streaming ? "Thinking..." : "")}
+                    {message.fallbackNotice && (
+                      <div className="model-fallback-notice" role="status">
+                        {message.fallbackNotice}
+                      </div>
+                    )}
                     {message.webSearch && (
                       <div className="web-search-meta" aria-label="Web search information">
                         <div className="web-search-heading">
