@@ -3754,3 +3754,19 @@ body,
     font-size: 9px;
   }
 }
+
+
+/* Provider fallback status shown above the assistant response. */
+.model-fallback-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 9px 11px;
+  border: 1px solid rgba(190, 151, 235, .17);
+  border-radius: 9px;
+  background: rgba(128, 83, 171, .10);
+  color: #c6abdF;
+  font-size: 11px;
+  line-height: 1.55;
+}
