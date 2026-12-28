@@ -78,7 +78,9 @@ export async function resendVerification(email) {
 }
 
 export async function getCurrentUser() {
-  const { data } = await apiClient.get("/api/auth/me");
+  // Render's free instance may need time to wake after inactivity.
+  // Allow session restoration to outlast the cold-start delay.
+  const { data } = await apiClient.get("/api/auth/me", { timeout: 90000 });
   return data;
 }
 
