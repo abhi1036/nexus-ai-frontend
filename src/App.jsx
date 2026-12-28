@@ -895,10 +895,9 @@ function App() {
 
     let sessionId = activeSessionId;
     let requestTimedOut = false;
-    // The backend gives MiniMax only 8 seconds to start responding, then
-    // tries the configured fallback. Keep a short overall guard for the
-    // fallback chain as well.
-    const requestTimeoutMs = activeModel === "minimax" ? 30_000 : 150_000;
+    // Keep a consistent request guard for every selected model and its
+    // configured fallback chain.
+    const requestTimeoutMs = 150_000;
     const requestTimeoutId = window.setTimeout(() => {
       requestTimedOut = true;
       controller.abort();
