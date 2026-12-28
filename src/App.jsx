@@ -272,6 +272,7 @@ function App() {
   const activeChatControllerRef = useRef(null);
   const [activeModel, setActiveModel] = useState("auto");
   const [modelOpen, setModelOpen] = useState(false);
+  const [mediaNoticeOpen, setMediaNoticeOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState([]);
@@ -1205,7 +1206,15 @@ function App() {
             />
             <div className="composer-toolbar">
               <div className="composer-actions">
-                <button type="button" className="composer-icon" aria-label="Attach file"><Paperclip size={17} /></button>
+                <button
+                  type="button"
+                  className="composer-icon"
+                  onClick={() => setMediaNoticeOpen(true)}
+                  aria-label="Add media"
+                  title="Add media"
+                >
+                  <Paperclip size={17} />
+                </button>
                 <div className="model-picker-wrap">
                   <button
                     type="button"
@@ -1397,6 +1406,47 @@ function App() {
                 disabled={Boolean(sessionActionId)}
               >
                 {sessionActionId === deleteTarget.id ? "Deleting..." : "Delete conversation"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {mediaNoticeOpen && (
+        <div
+          className="confirm-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setMediaNoticeOpen(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setMediaNoticeOpen(false);
+          }}
+        >
+          <section
+            className="rename-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="media-coming-soon-title"
+            aria-describedby="media-coming-soon-description"
+          >
+            <div className="rename-heading">
+              <div className="rename-icon"><Paperclip size={19} /></div>
+              <div className="rename-copy">
+                <div className="confirm-kicker">NEXUS AI FEATURE</div>
+                <h2 id="media-coming-soon-title">Media uploads are coming soon.</h2>
+                <p id="media-coming-soon-description">
+                  Adding images and files to your conversations isn't available yet.
+                  We're working on bringing this feature to Nexus AI.
+                </p>
+              </div>
+            </div>
+            <div className="confirm-actions rename-actions">
+              <button
+                type="button"
+                className="rename-save-button"
+                onClick={() => setMediaNoticeOpen(false)}
+                autoFocus
+              >
+                Got it
               </button>
             </div>
           </section>
