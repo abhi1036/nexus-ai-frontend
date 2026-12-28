@@ -51,6 +51,7 @@ Nexus AI is designed as one workspace for multiple AI models, rather than a chat
 - **Generation controls:** Stop an in-progress response while retaining partial output in the current view.
 - **Keyboard shortcuts:** Quickly create conversations, search history, and send messages.
 - **Session restoration:** Restore an existing sign-in after refresh and handle temporary backend unavailability.
+- **Live web intelligence:** Automatically search current web/news sources for freshness-sensitive prompts and show source links with publication dates.
 - **Responsive dark interface:** Workspace navigation, animated aurora background, and purple visual accents.
 - **Media upload entry point:** The Add media control currently displays a coming-soon notice.
 
@@ -147,6 +148,7 @@ For additional detail, see **[Architecture documentation](docs/architecture.md)*
 | Backend | Python, FastAPI | Authentication, chat APIs, and orchestration |
 | Database | PostgreSQL | Persistent application data |
 | AI integration | NVIDIA API through provider adapters | Model inference |
+| Live web search | Tavily Search API | Current information retrieval and source metadata |
 | Transactional email | Brevo API | Account verification messages |
 | Frontend hosting | Cloudflare Pages | Production frontend |
 | Backend hosting | Oracle Cloud | Production FastAPI service |
