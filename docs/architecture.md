@@ -21,7 +21,9 @@ flowchart LR
     API --> CHAT["Chat API"]
     API --> SESS["Sessions API"]
     API --> MODELS["Model discovery"]
-    CHAT --> ROUTER["Task classifier & model router"]
+    CHAT --> WEB["Freshness intent detection"]
+    WEB --> TAVILY["Tavily Search API"]
+    WEB --> ROUTER["Task classifier & model router"]
     ROUTER --> EXEC["Executor & fallback"]
     EXEC --> PROVIDER["Provider adapters"]
   end
@@ -100,6 +102,7 @@ The frontend delegates privileged and persistent operations to the FastAPI servi
 - Authentication, access-token validation, and user identity.
 - Session and conversation persistence.
 - Model discovery, model registry, and routing decisions.
+- Freshness-sensitive web search, source validation, and source metadata.
 - Provider credentials and model inference.
 - Stream lifecycle, error handling, fallback policy, and usage metrics.
 - Per-user chat rate limiting.
@@ -117,6 +120,7 @@ Provider API keys, database credentials, and other secrets remain on the backend
 | Persistent application data | PostgreSQL | Integrated |
 | Model inference | NVIDIA API | Integrated |
 | Transactional email | Brevo HTTPS API | Integrated |
+| Live web search | Tavily Search API | Optional; enable with `TAVILY_API_KEY` |
 
 ### Request and configuration flow
 
