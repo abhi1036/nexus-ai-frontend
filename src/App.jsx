@@ -320,6 +320,9 @@ function App() {
   const [authNotice, setAuthNotice] = useState("");
   const [resendBusy, setResendBusy] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
+  const [sessionRestoreStatus, setSessionRestoreStatus] = useState(
+    () => hasAccessToken() ? "restoring" : "ready",
+  );
 
   useEffect(() => {
     if (!isVerificationRoute || verificationStartedRef.current) return undefined;
@@ -359,21 +362,54 @@ function App() {
   }, [isVerificationRoute]);
 
   useEffect(() => {
-    if (!hasAccessToken()) return undefined;
+    if (!hasAccessToken()) {
+      setSessionRestoreStatus("ready");
+      return undefined;
+    }
 
     let isMounted = true;
+    let retryTimer;
 
-    getCurrentUser()
-      .then((user) => {
-        if (isMounted) setCurrentUser(user);
-      })
-      .catch(() => {
-        clearAccessToken();
-        if (isMounted) setCurrentUser(null);
-      });
+    async function restoreSession() {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          const user = await getCurrentUser();
+          if (isMounted) {
+            setCurrentUser(user);
+            setSessionRestoreStatus("ready");
+          }
+          return;
+        } catch (error) {
+          // Only an explicit unauthorized response proves that the token is invalid.
+          // Network errors and server errors must not sign the user out.
+          if (error?.response?.status === 401) {
+            clearAccessToken();
+            if (isMounted) {
+              setCurrentUser(null);
+              setSessionRestoreStatus("ready");
+            }
+            return;
+          }
+
+          if (attempt === 0) {
+            await new Promise((resolve) => {
+              retryTimer = window.setTimeout(resolve, 1500);
+            });
+            continue;
+          }
+
+          if (isMounted) {
+            setSessionRestoreStatus("unavailable");
+          }
+        }
+      }
+    }
+
+    restoreSession();
 
     return () => {
       isMounted = false;
+      if (retryTimer) window.clearTimeout(retryTimer);
     };
   }, []);
 
@@ -685,6 +721,38 @@ function App() {
     setAuthError("");
     setAuthNotice("");
     setAuthOpen(true);
+  }
+
+  async function handleProfileClick() {
+    if (sessionRestoreStatus === "unavailable" && hasAccessToken()) {
+      setSessionRestoreStatus("restoring");
+
+      try {
+        const user = await getCurrentUser();
+        setCurrentUser(user);
+        setSessionRestoreStatus("ready");
+      } catch (error) {
+        if (error?.response?.status === 401) {
+          clearAccessToken();
+          setSessionRestoreStatus("ready");
+        } else {
+          setSessionRestoreStatus("unavailable");
+        }
+        setCurrentUser(null);
+      }
+      return;
+    }
+
+    openAuth();
+  }
+
+  function returnToSignIn() {
+    if (window.location.pathname === "/verify-email") {
+      window.history.replaceState({}, document.title, "/");
+    }
+    setAuthMode("login");
+    setAuthError("");
+    setAuthNotice("");
   }
 
   function getAuthError(error, fallback) {
@@ -1056,11 +1124,26 @@ function App() {
                       : "Checking the local API..."}
                 </div>
               </div>
-              <button className="profile-row" onClick={() => openAuth()}>
+              <button className="profile-row" onClick={handleProfileClick}>
                 <div className="avatar">{currentUser?.email?.charAt(0)?.toUpperCase() || "N"}</div>
                 <div className="profile-copy">
-                  <strong>{currentUser?.email || "Sign in to Nexus AI"}</strong>
-                  <span>{currentUser ? "Account connected" : "Personal workspace · Preview"}</span>
+                  <strong>
+                    {currentUser?.email ||
+                      (sessionRestoreStatus === "restoring"
+                        ? "Restoring your session..."
+                        : sessionRestoreStatus === "unavailable" && hasAccessToken()
+                          ? "Session temporarily unavailable"
+                          : "Sign in to Nexus AI")}
+                  </strong>
+                  <span>
+                    {currentUser
+                      ? "Account connected"
+                      : sessionRestoreStatus === "restoring"
+                        ? "Reconnecting to your workspace"
+                        : sessionRestoreStatus === "unavailable" && hasAccessToken()
+                          ? "Your saved sign-in is intact · Click to retry"
+                          : "Personal workspace · Preview"}
+                  </span>
                 </div>
                 <MoreHorizontal size={17} className="profile-more" />
               </button>
@@ -1278,9 +1361,13 @@ function App() {
           <div className="disclaimer">
             {chatBusy
               ? "Nexus AI is generating a response..."
-              : currentUser
-                ? "Responses are streamed from your selected model. Verify important information."
-                : "Sign in to start a conversation. · Multiple models, one workspace"}
+              : sessionRestoreStatus === "restoring"
+                ? "Restoring your signed-in session..."
+                : sessionRestoreStatus === "unavailable" && hasAccessToken()
+                  ? "Your saved session is intact. Click your profile to reconnect."
+                  : currentUser
+                    ? "Responses are streamed from your selected model. Verify important information."
+                    : "Sign in to start a conversation. · Multiple models, one workspace"}
           </div>
         </footer>
       </section>
@@ -1507,7 +1594,7 @@ function App() {
                 <button
                   type="button"
                   className="auth-submit"
-                  onClick={() => { setAuthMode("login"); setAuthError(""); setAuthNotice(""); }}
+                  onClick={returnToSignIn}
                 >
                   Continue to sign in
                 </button>
@@ -1545,7 +1632,7 @@ function App() {
                 <button
                   type="button"
                   className="auth-text-button"
-                  onClick={() => { setAuthMode("login"); setAuthError(""); setAuthNotice(""); }}
+                  onClick={returnToSignIn}
                 >
                   Back to sign in
                 </button>
@@ -1564,7 +1651,7 @@ function App() {
                   <button
                     type="button"
                     className={authMode === "login" ? "auth-tab auth-tab-active" : "auth-tab"}
-                    onClick={() => { setAuthMode("login"); setAuthError(""); setAuthNotice(""); }}
+                    onClick={returnToSignIn}
                   >
                     Sign in
                   </button>
