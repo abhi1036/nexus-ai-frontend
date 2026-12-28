@@ -1,6 +1,6 @@
 # Nexus AI — Multi-Model AI Workspace
 
-Nexus AI is a multi-model AI workspace that brings model discovery, intelligent routing and streamed conversations into one interface. The React + Vite frontend connects to a separate FastAPI backend for authentication, conversation management and AI generation.
+Nexus AI is a full-stack multi-model AI workspace that brings model discovery, intelligent routing, and streamed conversations into one interface. The React + Vite frontend connects to a FastAPI backend for authentication, conversation management, and AI generation.
 
 <p align="center">
   <strong>Think beyond the ordinary.</strong><br/>
@@ -9,15 +9,15 @@ Nexus AI is a multi-model AI workspace that brings model discovery, intelligent 
 
 <p align="center">
   <a href="https://www.nexus-ai-nv.run.place/">Live application</a> ·
-  <a href="https://nexus-ai-enr.pages.dev/">Cloudflare Pages deployment</a> ·
-  <a href="docs/architecture.md">Architecture documentation</a>
+  <a href="https://github.com/abhi1036/nexus-ai">Backend repository</a> ·
+  <a href="https://github.com/abhi1036/nexus-ai-frontend">Frontend repository</a>
 </p>
 
-> **Deployment status:** The frontend is deployed on Cloudflare Pages. The FastAPI backend is maintained separately and its Oracle Cloud deployment is still pending. The live UI can load while chat, authentication and model operations remain unavailable until the backend is reachable.
+> **Deployment status:** Nexus AI is deployed as a full-stack application. The React + Vite frontend is hosted on Cloudflare Pages, and the FastAPI backend is hosted on Oracle Cloud. The production application is available at [www.nexus-ai-nv.run.place](https://www.nexus-ai-nv.run.place/).
 
 ## Product overview
 
-Nexus AI is designed as one workspace for multiple AI models, rather than a chat interface tied to a single model. The frontend provides a consistent experience while model selection, provider credentials, inference and fallback decisions are handled by the backend.
+Nexus AI is designed as one workspace for multiple AI models, rather than a chat interface tied to a single model. The frontend provides a consistent experience while model selection, provider credentials, inference, and fallback decisions are handled by the backend.
 
 ### Welcome workspace
 
@@ -37,24 +37,26 @@ Nexus AI is designed as one workspace for multiple AI models, rather than a chat
   <img src="docs/screenshots/03-mobile-layout.svg" alt="Illustrative Nexus AI mobile workspace" width="360"/>
 </p>
 
-> The images above are SVG documentation mockups based on the current interface design. They are not screenshots of live model responses or proof of backend availability. Replace or supplement them with current browser captures as the deployed product evolves.
+> The images above are SVG documentation mockups based on the interface design. They illustrate the layout and are not screenshots of live model responses.
 
 ## Features
 
 - **Multi-model chat:** Select an available model or use the backend-provided Auto option.
 - **Intelligent model routing:** Delegate task classification and model selection to the backend.
 - **Streaming responses:** Receive assistant output progressively through authenticated Server-Sent Events.
-- **Account authentication:** Sign in, create an account and verify an email address.
-- **Conversation history:** Create, search, reopen, rename and delete conversations.
-- **Markdown responses:** Render formatted text, lists, headings, links, blockquotes and code blocks.
+- **Account authentication:** Create an account, sign in, and verify an email address.
+- **Conversation history:** Create, search, reopen, rename, and delete conversations.
+- **Markdown responses:** Render formatted text, lists, headings, links, blockquotes, and code blocks.
 - **Code actions:** Copy an entire assistant response or an individual code block.
 - **Generation controls:** Stop an in-progress response while retaining partial output in the current view.
-- **Keyboard shortcuts:** Quickly create conversations, search history and send messages.
-- **Responsive dark interface:** Workspace navigation, animated aurora background and purple visual accents.
+- **Keyboard shortcuts:** Quickly create conversations, search history, and send messages.
+- **Session restoration:** Restore an existing sign-in after refresh and handle temporary backend unavailability.
+- **Responsive dark interface:** Workspace navigation, animated aurora background, and purple visual accents.
+- **Media upload entry point:** The Add media control currently displays a coming-soon notice.
 
 ## Architecture
 
-The frontend is a client application. It communicates with the Nexus AI FastAPI backend over HTTP and uses an authenticated Server-Sent Events connection for streamed chat responses.
+The frontend is a client application. It communicates with the Nexus AI FastAPI backend over HTTPS and uses an authenticated Server-Sent Events connection for streamed chat responses.
 
 ### System architecture
 
@@ -64,24 +66,22 @@ flowchart LR
   FE <-->|"HTTPS / REST"| API["FastAPI Backend"]
   FE <-->|"Authenticated SSE"| CHAT["Chat stream endpoint"]
 
-  subgraph Backend["Backend application"]
-    AUTH["Authentication"]
-    SESS["Session & conversation APIs"]
-    CLASS["Task classifier"]
-    SELECT["Model selector / router"]
-    EXEC["Model executor & fallback"]
-    PROVIDER["Provider integration"]
-    AUTH --> SESS
-    SESS --> CLASS --> SELECT --> EXEC --> PROVIDER
+  subgraph Frontend["Frontend hosting"]
+    FE --> CF["Cloudflare Pages"]
+    CF --> DOMAIN["www.nexus-ai-nv.run.place"]
   end
 
-  API --- AUTH
-  CHAT --- SESS
+  subgraph Backend["Oracle Cloud backend"]
+    API --> AUTH["Authentication"]
+    API --> SESS["Session & conversation APIs"]
+    API --> CLASS["Task classifier"]
+    CLASS --> SELECT["Model selector / router"]
+    SELECT --> EXEC["Model executor & fallback"]
+    EXEC --> PROVIDER["Provider integration"]
+  end
+
   PROVIDER --> NVIDIA["NVIDIA API"]
-  SELECT --> REG["Model registry"]
   SESS <--> DB[("PostgreSQL")]
-  FE -. "Frontend: deployed" .-> CF["Cloudflare Pages"]
-  API -. "Backend: planned" .-> OCI["Oracle Cloud VM"]
 ```
 
 ### Chat request lifecycle
@@ -144,11 +144,12 @@ For additional detail, see **[Architecture documentation](docs/architecture.md)*
 | HTTP client | Axios | Backend API communication |
 | Streaming | Server-Sent Events | Progressive chat responses |
 | Icons | Lucide React | Interface icons |
-| Backend | Python, FastAPI | Authentication, chat APIs and orchestration |
+| Backend | Python, FastAPI | Authentication, chat APIs, and orchestration |
 | Database | PostgreSQL | Persistent application data |
-| AI integration | NVIDIA API through provider adapter | Model inference |
-| Frontend hosting | Cloudflare Pages | Static production frontend |
-| Planned backend hosting | Oracle Cloud VM | FastAPI and supporting services |
+| AI integration | NVIDIA API through provider adapters | Model inference |
+| Transactional email | Brevo API | Account verification messages |
+| Frontend hosting | Cloudflare Pages | Production frontend |
+| Backend hosting | Oracle Cloud | Production FastAPI service |
 
 ## Getting started
 
@@ -184,13 +185,13 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Set `VITE_API_BASE_URL` in `.env` to the base URL of your running backend. For local development, the example value is:
+Set `VITE_API_BASE_URL` in `.env` to the public HTTPS API URL of your running backend. For local development, the example value is:
 
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-Only the public backend URL belongs in a `VITE_*` variable. Never place API keys, passwords, database URLs or other secrets in frontend environment variables because Vite embeds them into the browser build.
+Only the public backend URL belongs in a `VITE_*` variable. Never place API keys, passwords, database URLs, or other secrets in frontend environment variables because Vite embeds them into the browser build.
 
 ### 4. Start the development server
 
@@ -219,15 +220,15 @@ Open the local URL printed by Vite.
 │       ├── 01-welcome-dark.svg
 │       ├── 02-chat-and-model-details.svg
 │       └── 03-mobile-layout.svg
-├── public/             # Static public assets
+├── public/
 ├── src/
 │   ├── api/
-│   │   └── client.js   # Backend HTTP and streaming API client
-│   ├── assets/         # Frontend assets
-│   ├── App.jsx         # Main application and workspace UI
-│   ├── App.css         # Application styles
-│   ├── index.css       # Global styles
-│   └── main.jsx        # React application entry point
+│   │   └── client.js
+│   ├── assets/
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
 ├── Dockerfile
 ├── nginx.conf
 └── package.json
@@ -237,15 +238,15 @@ Open the local URL printed by Vite.
 
 | Variable | Description |
 | --- | --- |
-| `VITE_API_BASE_URL` | Base URL of the Nexus AI backend |
+| `VITE_API_BASE_URL` | Public base URL of the Nexus AI backend API |
 
-Never commit a real `.env` file, provider credentials or database passwords.
+Never commit a real `.env` file, provider credentials, or database passwords.
 
 ## Deployment
 
 ### Frontend — Cloudflare Pages
 
-The frontend is connected to the GitHub repository and deploys automatically from the `main` branch.
+The frontend is connected to GitHub and automatically builds from the `main` branch.
 
 | Setting | Value |
 | --- | --- |
@@ -254,32 +255,36 @@ The frontend is connected to the GitHub repository and deploys automatically fro
 | Production branch | `main` |
 | Build command | `npm run build` |
 | Output directory | `dist` |
-| Pages URL | [nexus-ai-enr.pages.dev](https://nexus-ai-enr.pages.dev/) |
-| Custom domain | [www.nexus-ai-nv.run.place](https://www.nexus-ai-nv.run.place/) |
+| Canonical application URL | [www.nexus-ai-nv.run.place](https://www.nexus-ai-nv.run.place/) |
 
-### Backend — planned
+### Backend — Oracle Cloud
 
-The existing FastAPI backend is intended to run on an Oracle Cloud Always Free eligible Ampere A1 VM, subject to resource availability and free-tier limits. The planned deployment includes Docker Compose, Nginx with HTTPS, PostgreSQL and optional Redis.
+The production FastAPI backend is hosted on Oracle Cloud. It handles authentication, conversations, model routing, provider calls, and streamed chat responses.
 
-After the backend is deployed:
+The frontend's `VITE_API_BASE_URL` is configured as a Cloudflare Pages build variable and points to the backend's public HTTPS API endpoint. The backend is configured with the canonical frontend origin for CORS and email verification links.
 
-1. Configure `VITE_API_BASE_URL` in Cloudflare Pages to the backend's public HTTPS URL.
-2. Configure FastAPI CORS to allow the production frontend origin.
-3. Verify authentication and session APIs.
-4. Test authenticated SSE streaming, model selection and fallback behavior.
-5. Confirm secrets remain server-side.
+### Production request flow
 
-The backend deployment is not complete yet, so the public frontend should not be described as a fully operational AI service until these checks pass.
+1. A user opens the canonical application URL.
+2. Cloudflare Pages serves the React frontend.
+3. The frontend communicates with the FastAPI service hosted on Oracle Cloud.
+4. The backend authenticates the user and reads or writes conversation data in PostgreSQL.
+5. Chat requests are classified and routed to an eligible model through the NVIDIA API.
+6. Responses are streamed to the browser, and transactional verification messages are sent through Brevo.
 
 ## Project status
 
 - [x] React + Vite frontend implemented.
 - [x] GitHub-connected Cloudflare Pages deployment.
-- [x] Custom frontend domain and SSL enabled.
-- [x] Frontend architecture and UI documentation.
-- [ ] Oracle Cloud backend deployment.
-- [ ] Production API URL and CORS configuration.
-- [ ] End-to-end production chat, authentication and streaming verification.
+- [x] Canonical custom domain configured.
+- [x] FastAPI backend deployed on Oracle Cloud.
+- [x] PostgreSQL integration and database migrations.
+- [x] Authentication and email verification flow.
+- [x] Conversation persistence and session management.
+- [x] Model discovery, intelligent routing, and fallback execution.
+- [x] Authenticated streaming chat.
+- [x] Production frontend/backend integration.
+- [ ] Media and file uploads (coming soon).
 
 ## Security
 
@@ -287,7 +292,7 @@ The backend deployment is not complete yet, so the public frontend should not be
 - Do not expose secrets through `VITE_*` variables.
 - Use HTTPS for API and streaming traffic.
 - Restrict CORS to known production frontend origins.
-- Keep access tokens and session handling in the backend's approved authentication flow.
+- Keep access-token handling and session validation in the backend's authentication flow.
 
 ## License
 
