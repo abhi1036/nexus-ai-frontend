@@ -269,6 +269,7 @@ function App() {
   const verificationStartedRef = useRef(false);
   const messagesEndRef = useRef(null);
   const contentAreaRef = useRef(null);
+  const shouldAutoScrollRef = useRef(true);
   const activeChatControllerRef = useRef(null);
   const [activeModel, setActiveModel] = useState("auto");
   const [modelOpen, setModelOpen] = useState(false);
@@ -502,10 +503,10 @@ function App() {
 
   useEffect(() => {
     const scrollContainer = contentAreaRef.current;
-    if (!scrollContainer) return;
+    if (!scrollContainer || !shouldAutoScrollRef.current) return;
 
-    // Scroll the actual conversation viewport, not the document or an ancestor.
-    // This keeps the newest streamed content above the fixed composer row.
+    // Follow streamed output only while the reader is already at the bottom.
+    // If they scroll upward, preserve their reading position until they return.
     scrollContainer.scrollTop = scrollContainer.scrollHeight;
   }, [messages]);
 
@@ -1224,7 +1225,16 @@ function App() {
           </div>
         </header>
 
-        <div className="content-area" ref={contentAreaRef}>
+        <div
+          className="content-area"
+          ref={contentAreaRef}
+          onScroll={(event) => {
+            const element = event.currentTarget;
+            const distanceFromBottom =
+              element.scrollHeight - element.scrollTop - element.clientHeight;
+            shouldAutoScrollRef.current = distanceFromBottom < 120;
+          }}
+        >
           {messages.length === 0 ? (
             <div className="welcome-screen">
               <div className="welcome-orb" aria-hidden="true">
