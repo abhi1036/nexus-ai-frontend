@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
+  BarChart3,
+  RefreshCw,
   ArrowUp,
   Check,
   Copy,
@@ -34,6 +36,8 @@ import {
   fetchModels,
   fetchSession,
   fetchSessions,
+  fetchMyUsage,
+  fetchAdminUsage,
   getCurrentUser,
   hasAccessToken,
   login as loginUser,
@@ -274,6 +278,11 @@ function App() {
   const [activeModel, setActiveModel] = useState("auto");
   const [modelOpen, setModelOpen] = useState(false);
   const [mediaNoticeOpen, setMediaNoticeOpen] = useState(false);
+  const [usageOpen, setUsageOpen] = useState(false);
+  const [usageData, setUsageData] = useState(null);
+  const [adminUsageData, setAdminUsageData] = useState(null);
+  const [usageBusy, setUsageBusy] = useState(false);
+  const [usageError, setUsageError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState([]);
@@ -753,6 +762,65 @@ function App() {
     setAuthNotice("");
   }
 
+  async function openUsageDashboard() {
+    if (!currentUser) {
+      openAuth("login");
+      return;
+    }
+
+    setUsageOpen(true);
+    setUsageBusy(true);
+    setUsageError("");
+
+    try {
+      const data = await fetchMyUsage();
+      setUsageData(data);
+      setAdminUsageData(null);
+
+      try {
+        const adminData = await fetchAdminUsage();
+        setAdminUsageData(adminData);
+      } catch (error) {
+        // Platform-wide data is intentionally hidden unless this email is
+        // explicitly configured in the backend ADMIN_EMAILS allow-list.
+        if (error?.response?.status !== 403) {
+          console.warn("Admin usage summary could not be loaded.", error);
+        }
+      }
+    } catch (error) {
+      setUsageError(
+        error?.response?.data?.detail ||
+          "Usage information could not be loaded. Please try again.",
+      );
+    } finally {
+      setUsageBusy(false);
+    }
+  }
+
+  async function refreshUsageDashboard() {
+    setUsageBusy(true);
+    setUsageError("");
+    try {
+      const data = await fetchMyUsage();
+      setUsageData(data);
+      if (adminUsageData) {
+        const adminData = await fetchAdminUsage();
+        setAdminUsageData(adminData);
+      }
+    } catch (error) {
+      if (error?.response?.status === 403 && adminUsageData) {
+        setAdminUsageData(null);
+      } else {
+        setUsageError(
+          error?.response?.data?.detail ||
+            "Usage information could not be refreshed.",
+        );
+      }
+    } finally {
+      setUsageBusy(false);
+    }
+  }
+
   function getAuthError(error, fallback) {
     const detail = error?.response?.data?.detail;
     if (Array.isArray(detail)) {
@@ -963,21 +1031,37 @@ function App() {
             return;
           }
 
-          if (event?.type !== "web_search") return;
+          if (event?.type === "context") {
+            setMessages((current) => current.map((message) =>
+              message.id === assistantMessageId
+                ? {
+                    ...message,
+                    contextInfo: {
+                      estimatedInputTokens: event.estimated_input_tokens,
+                      contextWindowTokens: event.context_window_tokens,
+                      summaryUsed: Boolean(event.summary_used),
+                    },
+                  }
+                : message,
+            ));
+            return;
+          }
 
-          setMessages((current) => current.map((message) =>
-            message.id === assistantMessageId
-              ? {
-                  ...message,
-                  webSearch: {
-                    status: event.status,
-                    query: event.query,
-                    searchedAt: event.searched_at,
-                    sources: Array.isArray(event.sources) ? event.sources : [],
-                  },
-                }
-              : message,
-          ));
+          if (event?.type === "web_search") {
+            setMessages((current) => current.map((message) =>
+              message.id === assistantMessageId
+                ? {
+                    ...message,
+                    webSearch: {
+                      status: event.status,
+                      query: event.query,
+                      searchedAt: event.searched_at,
+                      sources: Array.isArray(event.sources) ? event.sources : [],
+                    },
+                  }
+                : message,
+            ));
+          }
         },
       });
 
@@ -1039,6 +1123,9 @@ function App() {
       fetchSessions()
         .then((data) => setSessions(Array.isArray(data) ? data : []))
         .catch(() => {});
+      if (usageOpen && currentUser) {
+        fetchMyUsage().then(setUsageData).catch(() => {});
+      }
     }
   }
   return (
@@ -1084,6 +1171,14 @@ function App() {
                 />
               )}
             </div>
+            <button
+              type="button"
+              className="sidebar-tool usage-sidebar-tool"
+              onClick={openUsageDashboard}
+              title="View token usage and limits"
+            >
+              <BarChart3 size={15} /> Usage & limits
+            </button>
 
             <div className="history-heading">
               <span>YOUR WORKSPACE</span>
@@ -1618,6 +1713,191 @@ function App() {
               >
                 Got it
               </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {usageOpen && (
+        <div
+          className="usage-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !usageBusy) setUsageOpen(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !usageBusy) setUsageOpen(false);
+          }}
+        >
+          <section
+            className="usage-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="usage-dialog-title"
+          >
+            <div className="usage-panel-header">
+              <div>
+                <div className="confirm-kicker">NEXUS AI ACCOUNT</div>
+                <h2 id="usage-dialog-title">Usage & limits</h2>
+                <p>Token consumption for your account. Your conversations remain private.</p>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => setUsageOpen(false)}
+                aria-label="Close usage dashboard"
+              >
+                ×
+              </button>
+            </div>
+
+            {usageBusy && !usageData ? (
+              <div className="usage-state">Loading usage information...</div>
+            ) : usageError ? (
+              <div className="usage-error" role="alert">{usageError}</div>
+            ) : usageData ? (
+              <>
+                <div className="usage-quota-card">
+                  <div className="usage-quota-top">
+                    <span>ROLLING 24-HOUR TOKEN BUDGET</span>
+                    <strong>
+                      {Number(usageData.daily_usage_percent || 0).toFixed(1)}%
+                    </strong>
+                  </div>
+                  <div
+                    className="usage-progress"
+                    role="progressbar"
+                    aria-valuenow={Number(usageData.daily_usage_percent || 0)}
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  >
+                    <span
+                      style={{
+                        width: `${Math.min(100, Number(usageData.daily_usage_percent || 0))}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="usage-quota-bottom">
+                    <strong>
+                      {Number(usageData.daily_used_tokens || 0).toLocaleString()} tokens used
+                    </strong>
+                    <span>
+                      {Number(usageData.daily_remaining_tokens || 0).toLocaleString()} remaining of{" "}
+                      {Number(usageData.daily_limit_tokens || 0).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="usage-stat-grid">
+                  <div className="usage-stat">
+                    <span>INPUT TOKENS · 24H</span>
+                    <strong>{Number(usageData.daily?.input_tokens || 0).toLocaleString()}</strong>
+                  </div>
+                  <div className="usage-stat">
+                    <span>OUTPUT TOKENS · 24H</span>
+                    <strong>{Number(usageData.daily?.output_tokens || 0).toLocaleString()}</strong>
+                  </div>
+                  <div className="usage-stat">
+                    <span>MODEL CALLS · 24H</span>
+                    <strong>{Number(usageData.daily?.requests || 0).toLocaleString()}</strong>
+                  </div>
+                  <div className="usage-stat">
+                    <span>TOKENS · LAST 30 DAYS</span>
+                    <strong>
+                      {(
+                        Number(usageData.last_30_days?.input_tokens || 0) +
+                        Number(usageData.last_30_days?.output_tokens || 0)
+                      ).toLocaleString()}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="usage-section-heading">MODEL BREAKDOWN · LAST 30 DAYS</div>
+                {usageData.by_model?.length ? (
+                  <div className="usage-model-list">
+                    {usageData.by_model.map((model) => (
+                      <div className="usage-model-row" key={model.model_id}>
+                        <div className="usage-model-copy">
+                          <strong>{model.model_name}</strong>
+                          <span>
+                            {Number(model.requests || 0).toLocaleString()} calls ·{" "}
+                            {(
+                              Number(model.input_tokens || 0) +
+                              Number(model.output_tokens || 0)
+                            ).toLocaleString()} tokens
+                          </span>
+                        </div>
+                        <div className="usage-model-cost">
+                          {model.estimated_cost_usd == null
+                            ? "—"
+                            : `${Number(model.estimated_cost_usd).toFixed(6)}`}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="usage-empty">No model usage recorded yet.</div>
+                )}
+
+                <div className="usage-cost-note">
+                  {usageData.cost_estimates_configured
+                    ? "Costs are estimates based on the backend model pricing configuration."
+                    : "Token usage is exact when supplied by the provider. USD estimates are disabled until model rates are configured."}
+                </div>
+
+                {adminUsageData && (
+                  <>
+                    <div className="usage-section-heading usage-admin-heading">
+                      PLATFORM OVERVIEW · ADMIN ONLY
+                    </div>
+                    <div className="usage-stat-grid">
+                      <div className="usage-stat">
+                        <span>REGISTERED USERS</span>
+                        <strong>{Number(adminUsageData.total_users || 0).toLocaleString()}</strong>
+                      </div>
+                      <div className="usage-stat">
+                        <span>ACTIVE USERS · 30D</span>
+                        <strong>{Number(adminUsageData.active_users_30d || 0).toLocaleString()}</strong>
+                      </div>
+                    </div>
+                    <div className="usage-admin-list">
+                      {adminUsageData.users?.map((user) => (
+                        <div className="usage-admin-row" key={user.user_id}>
+                          <span>{user.email}</span>
+                          <strong>
+                            {(
+                              Number(user.input_tokens_30d || 0) +
+                              Number(user.output_tokens_30d || 0)
+                            ).toLocaleString()} tokens
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </>
+            ) : (
+              <div className="usage-state">Usage information is not available.</div>
+            )}
+
+            <div className="usage-panel-footer">
+              <span>Limits are enforced by the backend, not the browser.</span>
+              <div>
+                <button
+                  type="button"
+                  className="confirm-cancel-button"
+                  onClick={() => setUsageOpen(false)}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  className="rename-save-button usage-refresh-button"
+                  onClick={refreshUsageDashboard}
+                  disabled={usageBusy}
+                >
+                  <RefreshCw size={13} />
+                  {usageBusy ? "Refreshing..." : "Refresh"}
+                </button>
+              </div>
             </div>
           </section>
         </div>
