@@ -362,10 +362,7 @@ function App() {
   }, [isVerificationRoute]);
 
   useEffect(() => {
-    if (!hasAccessToken()) {
-      setSessionRestoreStatus("ready");
-      return undefined;
-    }
+    if (!hasAccessToken()) return undefined;
 
     let isMounted = true;
     let retryTimer;
