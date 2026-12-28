@@ -895,10 +895,13 @@ function App() {
 
     let sessionId = activeSessionId;
     let requestTimedOut = false;
+    // MiniMax Flash can have a longer time-to-first-token on NVIDIA NIM.
+    // Keep the browser alive slightly longer than its 240s backend timeout.
+    const requestTimeoutMs = activeModel === "minimax" ? 270_000 : 150_000;
     const requestTimeoutId = window.setTimeout(() => {
       requestTimedOut = true;
       controller.abort();
-    }, 150_000);
+    }, requestTimeoutMs);
 
     try {
       if (!sessionId) {
