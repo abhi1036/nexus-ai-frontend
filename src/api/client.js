@@ -220,13 +220,13 @@ export async function streamChat(payload, handlers = {}) {
       if (done) break;
 
       buffer += decoder.decode(value, { stream: true });
-      let boundary = buffer.indexOf("\n\n");
+      let boundary = /\r?\n\r?\n/.exec(buffer);
 
-      while (boundary !== -1) {
-        const block = buffer.slice(0, boundary).replace(/\r$/, "");
-        buffer = buffer.slice(boundary + 2);
+      while (boundary) {
+        const block = buffer.slice(0, boundary.index);
+        buffer = buffer.slice(boundary.index + boundary[0].length);
         processEventBlock(block);
-        boundary = buffer.indexOf("\n\n");
+        boundary = /\r?\n\r?\n/.exec(buffer);
 
         if (finished) break;
       }
@@ -242,6 +242,12 @@ export async function streamChat(payload, handlers = {}) {
   }
 
   if (streamError) throw streamError;
+
+  if (!finished) {
+    throw new Error(
+      "The chat stream closed before completion. Please retry your message.",
+    );
+  }
 
   return { metrics: finalMetrics };
 }
