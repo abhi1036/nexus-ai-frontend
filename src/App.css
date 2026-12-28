@@ -3694,3 +3694,63 @@ body,
   outline: none !important;
   outline-offset: 0 !important;
 }
+
+
+/* Live web research status and source links inside assistant messages. */
+.web-search-meta {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(190, 163, 232, .13);
+}
+
+.web-search-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #b99bdd;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: .35px;
+}
+
+.web-search-source-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.web-search-source {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid rgba(190, 163, 232, .15);
+  border-radius: 8px;
+  background: rgba(145, 100, 186, .075);
+  color: #d8c6ec;
+  font-size: 10px;
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+
+.web-search-source:hover {
+  border-color: rgba(190, 151, 229, .38);
+  background: rgba(145, 100, 186, .14);
+  color: #fff;
+}
+
+.web-search-source small {
+  color: #92849f;
+  font: 9px 'DM Mono', monospace;
+}
+
+@media (max-width: 520px) {
+  .web-search-source {
+    font-size: 9px;
+  }
+}
